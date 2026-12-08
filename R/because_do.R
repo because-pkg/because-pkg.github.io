@@ -102,7 +102,23 @@ do.because <- function(object, ..., ndraws = NULL, re_formula = NULL, raw_scale 
         adj[[lhs]] <- rhs
         all_vars <- unique(c(all_vars, lhs, rhs))
     }
-    
+
+    # Interventions on variables that are not in the model used to be ignored
+    # silently (e.g. a misspelled name returned the baseline as if intervened).
+    iv_names <- names(interventions)
+    if (length(interventions) > 0 && (is.null(iv_names) || any(iv_names == ""))) {
+        stop("All interventions must be named, e.g. do(fit, X = 1).", call. = FALSE)
+    }
+    unknown_iv <- setdiff(iv_names, all_vars)
+    if (length(unknown_iv) > 0) {
+        stop(
+            "Intervention variable(s) not found in the model: ",
+            paste(unknown_iv, collapse = ", "),
+            ". Model variables are: ", paste(all_vars, collapse = ", "), ".",
+            call. = FALSE
+        )
+    }
+
     # 2. Topological Sort
     topo_order <- c()
     visited <- setNames(rep(FALSE, length(all_vars)), all_vars)
