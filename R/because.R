@@ -82,6 +82,29 @@
 #'   phylogenetic structures in `because.phybase`: `tree_method = "ensemble"` [default] or `"dcat"`,
 #'   where `n.chains` sets the number of independent MCMC chains run per tree).
 #'
+#' @section Checkpoints (NumPyro engine):
+#' A checkpoint is a copy of the posterior draws saved to disk as soon as
+#' sampling finishes. If something fails afterwards (for example, running out
+#' of memory while large `multiPhylo` ensemble results are passed from Python
+#' to R), the draws can be loaded from the file instead of re-running the MCMC.
+#'
+#' Checkpoints are off by default. Turn them on with
+#' `options(because.checkpoint = TRUE)` before calling `because()` with
+#' `engine = "numpyro"`. Each fit then writes two files:
+#' \itemize{
+#'   \item a `.npz` file written by `because_py` before the draws are passed to
+#'     R. Load it in Python with `numpy.load()`.
+#'   \item an `.rds` file with the draws as an `mcmc.list`, written once they
+#'     are in R. Load it with [readRDS()].
+#' }
+#' Each fit writes to new files in a temporary folder, never to the working
+#' directory. Unless `quiet = TRUE`, a message gives each file's path. R deletes
+#' its temporary folder when the session ends, so copy the `.rds` file elsewhere
+#' to keep it. The `.npz` file goes to the system temporary folder, which the
+#' operating system cleans up from time to time. Checkpoints hold only the
+#' posterior draws, not a full `because` object; to keep a finished fit, use
+#' `saveRDS(fit, "my_fit.rds")`.
+#'
 #' @return An object of class \code{"because"} containing:
 #'   \item{samples}{MCMC samples (mcmc.list).}
 #'   \item{parameter_map}{Data frame mapping parameter names to model variables.}
