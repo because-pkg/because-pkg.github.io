@@ -144,12 +144,21 @@ summary.because <- function(
             return(invisible(NULL))
         }
 
+        # Tests whose sub-model failed to run (they carry $error, no samples)
+        failed_tests <- unlist(lapply(dsep_results, function(r) {
+            if (is.list(r) && !is.null(r$error)) {
+                paste(deparse(r$test_eq), collapse = " ")
+            } else {
+                NULL
+            }
+        }))
+
         # Use lapply for linear performance instead of iterative rbind
         results_list <- lapply(seq_along(dsep_results), function(i) {
             res_i <- dsep_results[[i]]
 
-            # Skip if result is missing
-            if (is.null(res_i)) {
+            # Skip if result is missing or the test failed to run
+            if (is.null(res_i) || !is.null(res_i$error)) {
                 return(NULL)
             }
 
@@ -387,7 +396,8 @@ summary.because <- function(
         out <- list(
             type = "dsep",
             results = results,
-            standardized = is_std
+            standardized = is_std,
+            failed = failed_tests
         )
         class(out) <- "summary.because"
         return(out)
@@ -793,6 +803,15 @@ print.summary.because <- function(x, ...) {
         results <- x$results
         cat("d-separation Tests\n")
         cat("==================\n\n")
+
+        if (length(x$failed) > 0) {
+            cat(sprintf(
+                "WARNING: %d test(s) failed to run and are not shown below:\n",
+                length(x$failed)
+            ))
+            for (f in x$failed) cat("  ", f, "\n", sep = "")
+            cat("\n")
+        }
         
         has_results <- !is.null(results) && is.data.frame(results) && nrow(results) > 0
 
@@ -835,7 +854,7 @@ print.summary.because <- function(x, ...) {
         if (!is.null(x$rope_info) && length(x$rope_info$lines) > 0) {
             cat("\nRegion of Practical Equivalence (ROPE):\n")
             for (line in x$rope_info$lines) {
-                cat("  \u2022 ", line, "\n", sep = "")
+                cat("  \u{2022} ", line, "\n", sep = "")
             }
             if (!is.null(x$rope_info$note)) {
                 cat("  ", x$rope_info$note, "\n", sep = "")
