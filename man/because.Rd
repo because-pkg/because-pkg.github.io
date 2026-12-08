@@ -153,7 +153,9 @@ link data frames across levels (e.g., \code{c(site = "SiteID")}).}
 
 \item{fix_residual_variance}{Optional named vector fixing residual variances to known values.}
 
-\item{priors}{Optional list of custom priors for model parameters.}
+\item{priors}{Optional list of custom priors for model parameters.
+Supported for \code{engine = "jags"} and \code{engine = "nimble"} only; supplying
+\code{priors} with \code{engine = "numpyro"} is an error.}
 
 \item{reuse_models}{Optional list of previously fitted models to speed up d-separation tests.}
 
