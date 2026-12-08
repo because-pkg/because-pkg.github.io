@@ -255,7 +255,9 @@ because(
 
 - priors:
 
-  Optional list of custom priors for model parameters.
+  Optional list of custom priors for model parameters. Supported for
+  `engine = "jags"` and `engine = "nimble"` only; supplying `priors`
+  with `engine = "numpyro"` is an error.
 
 - reuse_models:
 

@@ -279,7 +279,9 @@ link data frames across levels (e.g., <code>c(site = "SiteID")</code>).</p></dd>
 
 
 <dt id="arg-priors">priors<a class="anchor" aria-label="anchor" href="#arg-priors"></a></dt>
-<dd><p>Optional list of custom priors for model parameters.</p></dd>
+<dd><p>Optional list of custom priors for model parameters.
+Supported for <code>engine = "jags"</code> and <code>engine = "nimble"</code> only; supplying
+<code>priors</code> with <code>engine = "numpyro"</code> is an error.</p></dd>
 
 
 <dt id="arg-reuse-models">reuse_models<a class="anchor" aria-label="anchor" href="#arg-reuse-models"></a></dt>
