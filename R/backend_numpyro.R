@@ -68,8 +68,23 @@
   max(1L, as.integer(detected - 1L))
 }
 
+#' Optionally load a development checkout of because_py
+#'
+#' Developer-only: if the environment variable \code{BECAUSE_PY_DEV_DIR} points
+#' to a local \code{because_py} checkout, its \code{compiler.py} and
+#' \code{api.py} replace the installed versions for this session. When the
+#' variable is unset (the default), the installed backend is used unchanged.
+#' @noRd
 .ensure_numpyro_ensemble_support <- function(because_py = NULL) {
+  dev_dir <- Sys.getenv("BECAUSE_PY_DEV_DIR", unset = "")
+  if (!nzchar(dev_dir)) {
+    return(invisible(NULL))
+  }
+  dev_dir <- normalizePath(dev_dir, winslash = "/", mustWork = FALSE)
   tryCatch({
+    # Pass the path as a Python variable rather than pasting it into code,
+    # so paths containing quotes or backslashes are handled safely.
+    reticulate::py_set_attr(reticulate::import_main(), "_because_dev_dir", dev_dir)
     reticulate::py_run_string("
 import os
 import sys
@@ -77,7 +92,8 @@ import importlib.util
 import because.api as _bapi
 import because.builder.compiler as _bcomp
 
-_repo_compiler = '/Users/achazhardenberg/Library/CloudStorage/Dropbox/Repos/because_py/because/builder/compiler.py'
+_dev_dir = _because_dev_dir
+_repo_compiler = os.path.join(_dev_dir, 'because', 'builder', 'compiler.py')
 if os.path.exists(_repo_compiler) and not hasattr(_bcomp, '_spectral_dcat_enabled'):
     _spec = importlib.util.spec_from_file_location('because.builder.compiler', _repo_compiler)
     _mod = importlib.util.module_from_spec(_spec)
@@ -86,7 +102,7 @@ if os.path.exists(_repo_compiler) and not hasattr(_bcomp, '_spectral_dcat_enable
     sys.modules['because.builder.compiler'] = _mod
     _bapi.NumPyroBuilder = _mod.NumPyroBuilder
 
-_repo_api = '/Users/achazhardenberg/Library/CloudStorage/Dropbox/Repos/because_py/because/api.py'
+_repo_api = os.path.join(_dev_dir, 'because', 'api.py')
 if os.path.exists(_repo_api) and not hasattr(_bapi, '_wave_ensemble_enabled'):
     _was_init = getattr(_bapi, '_jax_initialized', False)
     _spec_a = importlib.util.spec_from_file_location('because.api', _repo_api)
@@ -102,7 +118,11 @@ if os.path.exists(_repo_api) and not hasattr(_bapi, '_wave_ensemble_enabled'):
         if not _k.startswith('__') or _k == '__version__':
             setattr(_bapi, _k, _v)
 ")
-  }, error = function(e) NULL)
+  }, error = function(e) {
+    warning("Could not load because_py from BECAUSE_PY_DEV_DIR (", dev_dir, "): ",
+            conditionMessage(e), call. = FALSE)
+  })
+  invisible(NULL)
 }
 
 #' Import and validate the because.api Python backend
@@ -131,7 +151,10 @@ if os.path.exists(_repo_api) and not hasattr(_bapi, '_wave_ensemble_enabled'):
     error = function(e) NULL
   )
   ver_str <- if (is.null(installed_ver)) "0.0.0" else as.character(installed_ver)
-  fit_fn <- tryCatch(reticulate::py_get_attr(because_py, "fit", silent = TRUE), error = function(e) NULL)
+  # Use `$` rather than py_get_attr(): with some reticulate versions
+  # py_get_attr() returns an object that is not an R function, so formals()
+  # is empty and a current backend would be reported as outdated.
+  fit_fn <- tryCatch(because_py$fit, error = function(e) NULL)
   fit_args <- if (!is.null(fit_fn)) tryCatch(names(formals(fit_fn)), error = function(e) character(0)) else character(0)
   has_levels <- "levels" %in% fit_args
 
@@ -530,10 +553,16 @@ run_numpyro_pipeline <- function(
   )
   mcmc_samples <- format_numpyro_samples(py_result, monitor = monitor, quiet = quiet)
   
-  # Emergency auto-save checkpoint to disk: guarantees MCMC draws are preserved even if subsequent code fails!
-  tryCatch({
-    saveRDS(mcmc_samples, file = "because_checkpoint_samples.rds")
-  }, error = function(e) NULL)
+  # Optional checkpoint of the MCMC draws. Written to the R session's temporary
+  # directory (never the user's working directory) and only when requested via
+  # options(because.checkpoint = TRUE).
+  if (isTRUE(getOption("because.checkpoint", FALSE))) {
+    checkpoint_file <- file.path(tempdir(), "because_checkpoint_samples.rds")
+    tryCatch({
+      saveRDS(mcmc_samples, file = checkpoint_file)
+      if (!isTRUE(quiet)) message("MCMC draws checkpointed to ", checkpoint_file)
+    }, error = function(e) NULL)
+  }
 
   result <- list(
     equations = equations,
