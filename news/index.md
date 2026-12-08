@@ -1,5 +1,56 @@
 # Changelog
 
+## because 1.10.1 (2026-12-08)
+
+### Bug Fixes
+
+- **NumPyro: single-equation models lost their predictors**: a model
+  with one equation (e.g. `list(Y ~ X)`) was passed to Python as a bare
+  string, and its predictors were silently dropped. Fixed for model
+  fitting and d-separation tests
+  ([\#81](https://github.com/because-pkg/because-pkg.github.io/issues/81)).
+- **NumPyro: random intercepts failed** with “Grouping variable not
+  found in data”. Random intercepts such as `(1 | Group)` now work for
+  any grouping variable, whether coded as a factor, a character vector
+  or non-consecutive integers. The same fix applies to NumPyro
+  d-separation tests
+  ([\#82](https://github.com/because-pkg/because-pkg.github.io/issues/82)).
+- **[`do()`](https://because-pkg.github.io/because/reference/do.md)
+  silently ignored misspelled or unnamed interventions**: it now stops
+  with an error that lists the model’s variables
+  ([\#84](https://github.com/because-pkg/because-pkg.github.io/issues/84)).
+- **Failed d-separation tests went unnoticed**: JAGS and NIMBLE
+  d-separation tests that fail to run are now always reported with a
+  warning, even with `quiet = TRUE`.
+  [`summary()`](https://rdrr.io/r/base/summary.html) no longer crashes
+  on such fits; it lists the failed tests at the top instead
+  ([\#84](https://github.com/because-pkg/because-pkg.github.io/issues/84)).
+- **NumPyro backend wrongly reported as outdated**: with some reticulate
+  versions, a current `because_py` was rejected as too old. The version
+  check is fixed
+  ([\#84](https://github.com/because-pkg/because-pkg.github.io/issues/84)).
+
+### Changes
+
+- **Custom priors with `engine = "numpyro"` now raise an error** instead
+  of being silently ignored. Custom priors are not yet supported by the
+  NumPyro engine; use `engine = "jags"` or `"nimble"` for them
+  ([\#83](https://github.com/because-pkg/because-pkg.github.io/issues/83)).
+- **No more checkpoint files in the working directory**: NumPyro fits no
+  longer write `because_checkpoint_samples.rds` / `.npz` to the working
+  directory. Checkpoints are now opt-in, through
+  `options(because.checkpoint = TRUE)` in R and the
+  `BECAUSE_CHECKPOINT=1` environment variable in `because_py`. Each fit
+  writes its own file in the temporary directory
+  ([\#84](https://github.com/because-pkg/because-pkg.github.io/issues/84),
+  [\#85](https://github.com/because-pkg/because-pkg.github.io/issues/85)).
+- **Developer override for `because_py` is now opt-in**: loading a local
+  `because_py` checkout no longer depends on a hard-coded path. Set the
+  `BECAUSE_PY_DEV_DIR` environment variable to point to the checkout
+  ([\#84](https://github.com/because-pkg/because-pkg.github.io/issues/84)).
+
+------------------------------------------------------------------------
+
 ## because 1.10.0 (2026-11-23)
 
 ### New Features & Improvements

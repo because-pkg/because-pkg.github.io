@@ -7,7 +7,7 @@
 
     <a class="navbar-brand me-2" href="../index.html">because</a>
 
-    <small class="nav-text text-muted me-auto" data-bs-toggle="tooltip" data-bs-placement="bottom" title="">1.10.0</small>
+    <small class="nav-text text-muted me-auto" data-bs-toggle="tooltip" data-bs-placement="bottom" title="">1.10.1</small>
 
 
     <button class="navbar-toggler" type="button" data-bs-toggle="collapse" data-bs-target="#navbar" aria-controls="navbar" aria-expanded="false" aria-label="Toggle navigation">
@@ -33,6 +33,31 @@
       <small>Source: <a href="https://github.com/because-pkg/because-pkg.github.io/blob/master/NEWS.md" class="external-link"><code>NEWS.md</code></a></small>
     </div>
 
+    <div class="section level2">
+<h2 class="pkg-version" data-toc-text="1.10.1" id="because-1101-2026-12-08">because 1.10.1 (2026-12-08)<a class="anchor" aria-label="anchor" href="#because-1101-2026-12-08"></a></h2>
+<div class="section level3">
+<h3 id="bug-fixes-1-10-1">Bug Fixes<a class="anchor" aria-label="anchor" href="#bug-fixes-1-10-1"></a></h3>
+<ul><li>
+<strong>NumPyro: single-equation models lost their predictors</strong>: a model with one equation (e.g. <code>list(Y ~ X)</code>) was passed to Python as a bare string, and its predictors were silently dropped. Fixed for model fitting and d-separation tests (<a href="https://github.com/because-pkg/because-pkg.github.io/issues/81" class="external-link">#81</a>).</li>
+<li>
+<strong>NumPyro: random intercepts failed</strong> with “Grouping variable not found in data”. Random intercepts such as <code>(1 | Group)</code> now work for any grouping variable, whether coded as a factor, a character vector or non-consecutive integers. The same fix applies to NumPyro d-separation tests (<a href="https://github.com/because-pkg/because-pkg.github.io/issues/82" class="external-link">#82</a>).</li>
+<li>
+<strong><code><a href="../reference/do.html">do()</a></code> silently ignored misspelled or unnamed interventions</strong>: it now stops with an error that lists the model’s variables (<a href="https://github.com/because-pkg/because-pkg.github.io/issues/84" class="external-link">#84</a>).</li>
+<li>
+<strong>Failed d-separation tests went unnoticed</strong>: JAGS and NIMBLE d-separation tests that fail to run are now always reported with a warning, even with <code>quiet = TRUE</code>. <code><a href="https://rdrr.io/r/base/summary.html" class="external-link">summary()</a></code> no longer crashes on such fits; it lists the failed tests at the top instead (<a href="https://github.com/because-pkg/because-pkg.github.io/issues/84" class="external-link">#84</a>).</li>
+<li>
+<strong>NumPyro backend wrongly reported as outdated</strong>: with some reticulate versions, a current <code>because_py</code> was rejected as too old. The version check is fixed (<a href="https://github.com/because-pkg/because-pkg.github.io/issues/84" class="external-link">#84</a>).</li>
+</ul></div>
+<div class="section level3">
+<h3 id="changes-1-10-1">Changes<a class="anchor" aria-label="anchor" href="#changes-1-10-1"></a></h3>
+<ul><li>
+<strong>Custom priors with <code>engine = "numpyro"</code> now raise an error</strong> instead of being silently ignored. Custom priors are not yet supported by the NumPyro engine; use <code>engine = "jags"</code> or <code>"nimble"</code> for them (<a href="https://github.com/because-pkg/because-pkg.github.io/issues/83" class="external-link">#83</a>).</li>
+<li>
+<strong>No more checkpoint files in the working directory</strong>: NumPyro fits no longer write <code>because_checkpoint_samples.rds</code> / <code>.npz</code> to the working directory. Checkpoints are now opt-in, through <code>options(because.checkpoint = TRUE)</code> in R and the <code>BECAUSE_CHECKPOINT=1</code> environment variable in <code>because_py</code>. Each fit writes its own file in the temporary directory (<a href="https://github.com/because-pkg/because-pkg.github.io/issues/84" class="external-link">#84</a>, <a href="https://github.com/because-pkg/because-pkg.github.io/issues/85" class="external-link">#85</a>).</li>
+<li>
+<strong>Developer override for <code>because_py</code> is now opt-in</strong>: loading a local <code>because_py</code> checkout no longer depends on a hard-coded path. Set the <code>BECAUSE_PY_DEV_DIR</code> environment variable to point to the checkout (<a href="https://github.com/because-pkg/because-pkg.github.io/issues/84" class="external-link">#84</a>).</li>
+</ul><hr></div>
+</div>
     <div class="section level2">
 <h2 class="pkg-version" data-toc-text="1.10.0" id="because-1100-2026-11-23">because 1.10.0 (2026-11-23)<a class="anchor" aria-label="anchor" href="#because-1100-2026-11-23"></a></h2>
 <div class="section level3">
