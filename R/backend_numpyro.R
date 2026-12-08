@@ -180,7 +180,9 @@ run_numpyro_model <- function(eq_strings, flat_data, family, priors, py_structur
   }, error = function(e) NULL)
 
   py_result <- because_py$fit(
-    equations = eq_strings,
+    # as.list(): a length-1 character vector would reach Python as a bare str,
+    # which because_py iterates character by character (dropping all predictors).
+    equations = as.list(unname(eq_strings)),
     data = flat_data,
     family = family,
     num_chains = as.integer(n_chains),
