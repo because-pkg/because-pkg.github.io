@@ -363,7 +363,8 @@ run_dsep_numpyro <- function(
     
     py_levels <- .build_py_levels(hierarchical_info)
     py_result <- because_py$fit(
-      equations = eq_strings,
+      # as.list(): keep a single equation a Python list, not a bare str
+      equations = as.list(unname(eq_strings)),
       data = flat_data,
       family = if (!is.null(family)) as.list(family) else NULL,
       latent = latent,
