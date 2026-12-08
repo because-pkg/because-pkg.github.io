@@ -108,6 +108,8 @@ install_because_numpyro()
 
 If you encounter any issues finding your Python environment (or if you are using Miniconda/Conda), we highly recommend referring to the **[because NumPyro (because_py) Installation Guide](https://because-pkg.github.io/because_py/articles/installation.html)** for comprehensive troubleshooting and dedicated environment setups.
 
+NumPyro fits can save a checkpoint of the posterior draws to a temporary file, so a long run is not lost if something fails after sampling. See "Checkpoints (NumPyro engine)" in `?because`.
+
 ## Citation
 
 To cite `because` in publications, please use:
