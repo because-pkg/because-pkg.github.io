@@ -71,6 +71,8 @@
 #' @param hierarchy Alias for `multiscale` (deprecated).
 #' @param fix_residual_variance Optional named vector fixing residual variances to known values.
 #' @param priors Optional list of custom priors for model parameters.
+#'   Supported for `engine = "jags"` and `engine = "nimble"` only; supplying
+#'   `priors` with `engine = "numpyro"` is an error.
 #' @param reuse_models Optional list of previously fitted models to speed up d-separation tests.
 #' @param expand_ordered Logical; if `TRUE`, expands ordered factors using monotonic effects.
 #' @param structure_multi Logical; if `TRUE`, handles multiple covariance structures.
@@ -358,6 +360,15 @@ because <- function(
   has_multiphylo_ensemble <- has_structure_ensemble
 
   engine <- match.arg(tolower(engine), c("jags", "nimble", "numpyro"))
+
+  if (engine == "numpyro" && length(priors) > 0) {
+    stop(
+      "Custom priors are not yet supported with engine = 'numpyro'. ",
+      "Use engine = 'jags' or engine = 'nimble' for custom priors, ",
+      "or remove the 'priors' argument to use the NumPyro default priors.",
+      call. = FALSE
+    )
+  }
 
   # Initialize MCMC parameters (with engine- and structure-specific defaults when omitted)
   if (is.null(n.chains)) {
