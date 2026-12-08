@@ -313,15 +313,18 @@ run_dsep_jags_nimble <- function(
 
   results <- new_results_list
   combined_models <- list()
+  failed_tests <- character(0)
 
   for (i in seq_along(results)) {
     res_item <- results[[i]]
     if (is.null(res_item)) next
 
     if (!is.null(res_item$error)) {
-      if (!quiet) {
-        warning(paste("D-sep test failed for", deparse(res_item$test_eq), ":", res_item$error))
-      }
+      # Recorded and always reported below, even with quiet = TRUE: a failed
+      # test is missing from the basis set, which changes the global fit check.
+      failed_tests <- c(failed_tests, paste0(
+        paste(deparse(res_item$test_eq), collapse = " "), ": ", res_item$error
+      ))
       next
     }
 
@@ -379,6 +382,16 @@ run_dsep_jags_nimble <- function(
           ))
         }
       }
+    )
+  }
+
+  if (length(failed_tests) > 0) {
+    warning(
+      sprintf(
+        "%d of %d d-separation test(s) failed to run and are excluded from the results:\n  %s",
+        length(failed_tests), length(results), paste(failed_tests, collapse = "\n  ")
+      ),
+      call. = FALSE
     )
   }
 
