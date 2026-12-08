@@ -103,6 +103,16 @@ run_dsep_numpyro <- function(
   }
   
   flat_data <- flatten_for_python(data)
+
+  # Random-effect grouping variables arrive as 'group_<name>' (1-based codes);
+  # because_py looks them up by '<name>'. Zero-indexing happens below.
+  re_groups <- unique(vapply(random_terms, function(rt) as.character(rt$group), character(1)))
+  for (grp in re_groups) {
+    grp_col <- paste0("group_", grp)
+    if (is.null(flat_data[[grp]]) && !is.null(flat_data[[grp_col]])) {
+      flat_data[[grp]] <- as.integer(flat_data[[grp_col]])
+    }
+  }
   for (s_name in names(structures)) {
     if (is.null(flat_data[[s_name]])) {
       N_val <- NULL
@@ -119,7 +129,7 @@ run_dsep_numpyro <- function(
     }
   }
   idx_vars <- grep("_idx", names(flat_data), value = TRUE)
-  idx_vars <- c(idx_vars, names(structures))
+  idx_vars <- c(idx_vars, names(structures), re_groups)
   for (eq in equations) {
     eq_str <- if (is.character(eq)) eq else paste(deparse(eq), collapse = " ")
     matches <- regmatches(eq_str, gregexpr("\\(1\\s*\\|\\s*[^)]+\\)", eq_str))[[1]]
