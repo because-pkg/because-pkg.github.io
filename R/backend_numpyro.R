@@ -553,11 +553,11 @@ run_numpyro_pipeline <- function(
   )
   mcmc_samples <- format_numpyro_samples(py_result, monitor = monitor, quiet = quiet)
   
-  # Optional checkpoint of the MCMC draws. Written to the R session's temporary
+  # Optional checkpoint of the MCMC draws, in a new file per fit in the R session's temporary
   # directory (never the user's working directory) and only when requested via
   # options(because.checkpoint = TRUE).
   if (isTRUE(getOption("because.checkpoint", FALSE))) {
-    checkpoint_file <- file.path(tempdir(), "because_checkpoint_samples.rds")
+    checkpoint_file <- tempfile("because_checkpoint_", fileext = ".rds")
     tryCatch({
       saveRDS(mcmc_samples, file = checkpoint_file)
       if (!isTRUE(quiet)) message("MCMC draws checkpointed to ", checkpoint_file)
