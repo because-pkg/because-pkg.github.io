@@ -703,7 +703,7 @@ because <- function(
 
   # --- Structure Processing ---
   struct_res <- process_because_structures(
-    structure = structure, structures = structures, structure_obj = structure_obj,
+    structure = structure, structure_obj = structure_obj,
     data = data, hierarchical_info = hierarchical_info,
     is_hierarchical = is_hierarchical, equations = equations,
     family = family, family_obj = family_obj, levels = levels,
@@ -757,7 +757,6 @@ because <- function(
     link_vars = link_vars, latent = latent, latent_method = latent_method,
     id_col = id_col, variability = variability,
     all_poly_terms = all_poly_terms,
-    fixed_equations_temp = fixed_equations_temp,
     induced_cors_in = induced_cors, dsep_max_obs = dsep_max_obs,
     aggregate_crossscale = aggregate_crossscale,
     parallel = parallel, n.cores = n.cores, n.chains = n.chains,

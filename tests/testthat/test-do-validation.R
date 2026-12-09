@@ -12,3 +12,10 @@ test_that("do() rejects interventions on variables that are not in the model", {
     expect_error(do(fit, 5), "must be named")
     expect_s3_class(do(fit, X = 1), "because_counterfactual")
 })
+
+test_that("do() on a because fit also works through dplyr::do()", {
+    # dplyr::do() and because::do() are different generics; whichever package
+    # is attached last masks the other, so the method is registered for both.
+    skip_if_not_installed("dplyr")
+    expect_true(is.function(utils::getS3method("do", "because", envir = asNamespace("dplyr"))))
+})

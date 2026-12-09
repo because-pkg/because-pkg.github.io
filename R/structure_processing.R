@@ -4,7 +4,7 @@
 #' etc.) into the data and metadata needed by JAGS/NIMBLE/NumPyro.
 #' @keywords internal
 process_because_structures <- function(
-  structure, structures, structure_obj, data, hierarchical_info, is_hierarchical,
+  structure, structure_obj, data, hierarchical_info, is_hierarchical,
   equations, family, family_obj, levels, multiscale, latent, quiet,
   engine = "jags", original_raw_data_before_preprocess = NULL, row_ids = NULL
 ) {

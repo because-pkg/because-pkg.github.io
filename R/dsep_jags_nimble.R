@@ -9,7 +9,7 @@ run_dsep_jags_nimble <- function(
   engine, equations, data, family, structures, structure_obj,
   hierarchical_info, is_hierarchical, random_terms, levels, multiscale,
   link_vars, latent, latent_method, id_col, variability, all_poly_terms,
-  fixed_equations_temp, induced_cors_in = NULL, dsep_max_obs, aggregate_crossscale,
+  induced_cors_in = NULL, dsep_max_obs, aggregate_crossscale,
   parallel, n.cores, n.chains, n.iter, n.burnin, n.thin, n.adapt,
   ic_recompile, fix_residual_variance, quiet, priors, monitor_mode,
   expand_ordered, nimble_samplers, adapt_delta, max_treedepth,
