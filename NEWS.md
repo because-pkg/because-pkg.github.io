@@ -9,6 +9,10 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 # because (development version)
 
+## Bug Fixes
+* **`predict()` and `posterior_predict()` ignored `newdata`**: with a data frame in `newdata`, they returned one prediction per row of the *fitted* data, filled in any missing predictor from the fitted data, and silently dropped terms whose length did not match. They now return one prediction per `newdata` row, rebuild dummy columns, interactions and powers (`I(x^2)`) from the original variables, and stop with an error naming the column when a predictor is missing or a categorical level was not in the fitted data. The response column is no longer needed in `newdata`.
+* **Random intercepts in predictions**: the variance of a `(1 | g)` random intercept was left out of the predictive spread, so intervals for Gaussian responses were too narrow, for the fitted data as well as for `newdata`. When the group effects are monitored (e.g. `u_Y_G`), they are now added for each observation's group; a group not in the fitted data gets a new draw from the fitted group distribution.
+
 ## Changes
 * **One option for both NumPyro checkpoints**: `options(because.checkpoint = TRUE)` now also turns on the `.npz` checkpoint written by `because_py`, and a message gives its path. Before, that needed the `BECAUSE_CHECKPOINT` environment variable, set before Python started; `Sys.setenv()` later in the session had no effect.
 
