@@ -92,7 +92,8 @@ preprocess_because_args <- function(data, equations, distribution, family, struc
         # this class.  getS3method() only searches registered namespaces, which
         # misses packages loaded via devtools::load_all() during testing.
         # We therefore also scan all attached/loaded environments for the method.
-        has_ext <- !is.null(utils::getS3method("jags_family_definition", fam_cls, optional = TRUE))
+        has_ext <- !is.null(utils::getS3method("jags_family_definition", fam_cls, optional = TRUE)) ||
+          !is.null(utils::getS3method("jags_family_likelihood", fam_cls, optional = TRUE))
         if (!has_ext) {
           method_name <- paste0("jags_family_definition.", fam_cls)
           has_ext <- exists(method_name, mode = "function", inherits = TRUE) ||
@@ -114,6 +115,17 @@ preprocess_because_args <- function(data, equations, distribution, family, struc
         }
       }
     }
+  }
+
+  # Aliases: "bernoulli" is the binomial (0/1) family and "normal" is
+  # gaussian. The model builders only know the canonical names, so an alias
+  # used to fail with "Unknown distribution or missing module".
+  if (!is.null(family)) {
+    fam_names <- names(family)
+    family <- vapply(as.character(family), function(f) {
+      switch(tolower(f), bernoulli = "binomial", normal = "gaussian", f)
+    }, character(1), USE.NAMES = FALSE)
+    names(family) <- fam_names
   }
 
   family_obj <- family
