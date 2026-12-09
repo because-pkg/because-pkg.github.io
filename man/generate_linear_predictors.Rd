@@ -10,7 +10,7 @@ generate_linear_predictors(ctx)
 \item{ctx}{Builder context environment}
 }
 \description{
-Constructs the systematic linear predictors (mu\link{i} <- ...) across equations
+Constructs the systematic linear predictors (\code{mu[i] <- ...}) across equations
 for all supported distributions (Gaussian, Binomial, Poisson, Multinomial,
 Ordinal, Negative Binomial, ZIP, ZINB, Occupancy).
 }

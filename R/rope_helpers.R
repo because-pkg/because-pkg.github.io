@@ -31,10 +31,10 @@ get_family_default_rope <- function(fam) {
 #' Resolve ROPE interval for a specific parameter
 #'
 #' Resolves in priority:
-#' 1. Exact parameter match (e.g. rope[["beta_abundance_prey"]])
-#' 2. Response variable match (e.g. rope[["abundance"]])
-#' 3. Distribution family match (e.g. rope[["poisson"]])
-#' 4. List default (rope[["default"]])
+#' 1. Exact parameter match (e.g. `rope[["beta_abundance_prey"]]`)
+#' 2. Response variable match (e.g. `rope[["abundance"]]`)
+#' 3. Distribution family match (e.g. `rope[["poisson"]]`)
+#' 4. List default (`rope[["default"]]`)
 #' 5. Principled family default (get_family_default_rope)
 #'
 #' @param pname Parameter name
@@ -159,7 +159,7 @@ explain_rope_spec <- function(resolved_df, data = NULL, standardized = FALSE) {
             has_nongaus <- any(!tolower(as.character(matching_rows$Family)) %in% c("gaussian", "normal"))
             resp_qualifier <- .format_resp_qualifier(resps, multi_specs = nrow(u_std) > 1, n_total_resp = n_total_resp)
             unit_desc <- if (has_nongaus) "SD / latent liability SD" else "SD"
-            lines <- c(lines, sprintf("Standardized%s: [%.2f, %.2f] (\u00b1%.2f %s)",
+            lines <- c(lines, sprintf("Standardized%s: [%.2f, %.2f] (\u{00b1}%.2f %s)",
                                       resp_qualifier, rmin, rmax, max(abs(c(rmin, rmax))), unit_desc))
         }
         return(list(lines = lines, note = NULL))
@@ -189,7 +189,7 @@ explain_rope_spec <- function(resolved_df, data = NULL, standardized = FALSE) {
         resp_qualifier <- .format_resp_qualifier(resps, multi_specs = nrow(u_specs) > 1, n_total_resp = n_total_resp)
 
         if (fam %in% c("gaussian", "normal")) {
-            lines <- c(lines, sprintf("%s%s: [%.2f, %.2f] (\u00b1%.2f SD if standardized)",
+            lines <- c(lines, sprintf("%s%s: [%.2f, %.2f] (\u{00b1}%.2f SD if standardized)",
                                       fam_title, resp_qualifier, rmin, rmax, max(abs(c(rmin, rmax)))))
             # Check if trait is standardized in data
             if (!is.null(data)) {
@@ -213,7 +213,7 @@ explain_rope_spec <- function(resolved_df, data = NULL, standardized = FALSE) {
             or_low <- exp(rmin)
             or_upp <- exp(rmax)
             latent_sd <- max(abs(c(rmin, rmax))) / (pi / sqrt(3))
-            lines <- c(lines, sprintf("%s%s: [%.2f, %.2f] (Odds Ratio [%.2f, %.2f], \u00b1%.2f latent SD)",
+            lines <- c(lines, sprintf("%s%s: [%.2f, %.2f] (Odds Ratio [%.2f, %.2f], \u{00b1}%.2f latent SD)",
                                       fam_title, resp_qualifier, rmin, rmax, or_low, or_upp, latent_sd))
         } else {
             lines <- c(lines, sprintf("%s%s: [%.2f, %.2f]", fam_title, resp_qualifier, rmin, rmax))
