@@ -42,6 +42,7 @@ Depends:
 Roxygen: list(markdown = TRUE)
 Suggests: 
     testthat (>= 3.0.0),
+    ape,
     knitr,
     rmarkdown,
     devtools,

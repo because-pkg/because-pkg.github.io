@@ -4,12 +4,14 @@
 \alias{explain_rope_spec}
 \title{Format human-readable explanations of ROPE intervals}
 \usage{
-explain_rope_spec(resolved_df, data = NULL)
+explain_rope_spec(resolved_df, data = NULL, standardized = FALSE)
 }
 \arguments{
 \item{resolved_df}{Data frame containing Response, Family, r_min, r_max}
 
 \item{data}{Optional model data frame to check if Gaussian traits are standardized}
+
+\item{standardized}{Logical. If TRUE, formats explanations on the standardized SD / latent liability scale.}
 }
 \value{
 List with 'lines' (character vector) and 'note' (optional string)

@@ -1,6 +1,6 @@
 #' Generate linear predictors for JAGS/BUGS model
 #'
-#' Constructs the systematic linear predictors (mu[i] <- ...) across equations
+#' Constructs the systematic linear predictors (`mu[i] <- ...`) across equations
 #' for all supported distributions (Gaussian, Binomial, Poisson, Multinomial,
 #' Ordinal, Negative Binomial, ZIP, ZINB, Occupancy).
 #'

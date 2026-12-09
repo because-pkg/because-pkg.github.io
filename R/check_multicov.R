@@ -481,7 +481,7 @@ check_multicov <- function(model, plot = TRUE, show_internal = FALSE, ...) {
     status <- "LOCKED"
     n_tot_msg <- if (!is.null(model$n_trees_total)) sprintf(" (%d of %d candidate %ss visited)", total_unique, model$n_trees_total, s_term_l) else ""
     summary_msg <- paste0(
-      sprintf("Mode: Discrete Categorical %s Sampling (method = 'dcat') — LOCKED.\n", s_term),
+      sprintf("Mode: Discrete Categorical %s Sampling (method = 'dcat') - LOCKED.\n", s_term),
       sprintf("Within-chain %s jumping: 0 transitions observed (0.00%% jump rate)%s.\n", s_term_l, n_tot_msg),
       sprintf("Recommendation: Use structure_method = 'ensemble' (default in because >= 1.9.0)\n"),
       sprintf("to guarantee exact, balanced Bayesian Model Averaging across all candidate %ss.", s_term_l)

@@ -29,10 +29,10 @@ Numeric vector of length 2
 \description{
 Resolves in priority:
 \enumerate{
-\item Exact parameter match (e.g. rope[\link{"beta_abundance_prey"}])
-\item Response variable match (e.g. rope[\link{"abundance"}])
-\item Distribution family match (e.g. rope[\link{"poisson"}])
-\item List default (rope[\link{"default"}])
+\item Exact parameter match (e.g. \code{rope[["beta_abundance_prey"]]})
+\item Response variable match (e.g. \code{rope[["abundance"]]})
+\item Distribution family match (e.g. \code{rope[["poisson"]]})
+\item List default (\code{rope[["default"]]})
 \item Principled family default (get_family_default_rope)
 }
 }
