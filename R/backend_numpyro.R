@@ -202,6 +202,18 @@ run_numpyro_model <- function(eq_strings, flat_data, family, priors, py_structur
     }
   }, error = function(e) NULL)
 
+  # options(because.checkpoint) also controls because_py's own .npz checkpoint.
+  # Python keeps its own copy of the environment, so Sys.setenv() from R after
+  # Python has started would not reach it; set os.environ directly instead.
+  checkpoint_on <- isTRUE(getOption("because.checkpoint", FALSE))
+  tryCatch(
+    reticulate::py_run_string(sprintf(
+      "import os; os.environ['BECAUSE_CHECKPOINT'] = '%s'",
+      if (checkpoint_on) "1" else "0"
+    )),
+    error = function(e) NULL
+  )
+
   py_result <- because_py$fit(
     # as.list(): a length-1 character vector would reach Python as a bare str,
     # which because_py iterates character by character (dropping all predictors).
@@ -562,6 +574,9 @@ run_numpyro_pipeline <- function(
       saveRDS(mcmc_samples, file = checkpoint_file)
       if (!isTRUE(quiet)) message("MCMC draws checkpointed to ", checkpoint_file)
     }, error = function(e) NULL)
+    if (!isTRUE(quiet) && !is.null(py_result$checkpoint_path)) {
+      message("because_py draws checkpointed to ", py_result$checkpoint_path)
+    }
   }
 
   result <- list(

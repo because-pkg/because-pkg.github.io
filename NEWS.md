@@ -7,6 +7,16 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ---
 
+# because (development version)
+
+## Changes
+* **One option for both NumPyro checkpoints**: `options(because.checkpoint = TRUE)` now also turns on the `.npz` checkpoint written by `because_py`, and a message gives its path. Before, that needed the `BECAUSE_CHECKPOINT` environment variable, set before Python started; `Sys.setenv()` later in the session had no effect.
+
+## Documentation
+* `?because` has a new section, "Checkpoints (NumPyro engine)": what checkpoints are, how to turn them on, where the files go and how to load them.
+
+---
+
 # because 1.10.1 (2026-12-08)
 
 ## Bug Fixes
