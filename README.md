@@ -20,7 +20,7 @@ The focus of `because` is on causal inference, providing tools to facilitate the
 -   **Categorical Predictors**: Automatic handling of factor variables with dummy variable expansion.
 -   **Polynomial and Interaction Terms**: Easily include polynomial terms and interactions in structural equations.
 -   **Hierarchical Models**: Support for random effects and multi-level structures.
--   **Latent Variables**: Support for explicitly including Latent variables or modelling induced correlations from latent common causes with the Maximum Acyclic Graph (MAG) method.
+-   **Latent Variables**: Support for explicitly including Latent variables or modelling induced correlations from latent common causes with the Maximal Ancestral Graph (MAG) method.
 -   **Causal inference tools**: Native support for d-separation and m-separation testing, mediation analysis, and **unified marginal effects** for comparing cross-family coefficients.
 -   **Counterfactual Simulations**: A fully featured `do()` operator to simulate structural policy interventions (atomic, shifts, percentage, stochastic) using Pearl's do-calculus.
 -   **Marginal Effects**: `marginal_effects(fit)` converts log-odds/latent scales to "Expected Change" units (0-1 probabilities or unit values) for easy comparison across different variable types.
@@ -48,7 +48,7 @@ All tutorials and vignettes are available on the **[because documentation websit
 remotes::install_github("because-pkg/because", dependencies = TRUE, build_vignettes = TRUE)
 ```
 
-> **Stay updated:** To receive email notifications when new versions or features are released, click **Watch → Custom → Releases** at the top right of the [GitHub repository](https://github.com/because-pkg/because), or check the [Changelog](https://because-pkg.github.io/because/news/).
+> **Stay updated:** To receive email notifications when new versions or features are released, click **Watch → Custom → Releases** at the top right of the [GitHub repository](https://github.com/because-pkg/because-pkg.github.io), or check the [Changelog](https://because-pkg.github.io/news/).
 
 ## Prerequisites
 
@@ -125,4 +125,4 @@ To cite `because` in publications, please use:
 ```
 
 In text:
-> von Hardenberg, A. (2026). *because: Bayesian Estimation of Causal Effects*. R package version 1.10.1, https://github.com/achazhardenberg/because.
+> von Hardenberg, A. (2026). *because: Bayesian Estimation of Causal Effects*. R package version 1.10.1, https://because-pkg.github.io.

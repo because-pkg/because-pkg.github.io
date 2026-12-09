@@ -33,8 +33,16 @@ It uses \code{igraph} to find all simple paths from \code{exposure} to \code{out
 For each path, it identifies the corresponding regression coefficients (\code{beta_...})
 and computes their product across all MCMC samples.
 
-\strong{Note:} This assumes linear relationships for indirect effects (\eqn{\beta_1 \times \beta_2}).
-For non-linear models, this is an approximation of the average causal effect.
+\strong{Note:} The product of coefficients (\eqn{\beta_1 \times \beta_2}) is the
+indirect effect only when every equation on the path is linear: a Gaussian
+response with an identity link, and no interaction or polynomial term that
+involves a variable on the path. With a log or logit link (Poisson, binomial,
+negative binomial, ordinal, ...) the product is on the link scale and is
+not the natural indirect effect on the response scale; it can differ a lot
+and even change sign. Interaction and polynomial terms are left out of the
+product. In both cases a warning is given. For such models, compare
+interventions on the response scale with \code{\link{do}()} instead, or see
+\code{vignette("04_mediation", package = "because")}.
 }
 \examples{
 \dontrun{

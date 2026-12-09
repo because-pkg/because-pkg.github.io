@@ -71,7 +71,15 @@ check_prior_scale <- function(data, equations, family = NULL, priors = NULL, qui
     
     warning(
       sprintf(
-        "Continuous variable(s) with large variance detected: %s. Default priors in because (e.g., sigma ~ Uniform(0, 100), alpha/beta ~ Normal(0, 100)) assume standardized variables (mean = 0, SD = 1). Please consider standardizing continuous variables or supplying scale-appropriate custom priors via the 'priors' argument to prevent unintended prior truncation.",
+        paste0(
+          "Continuous variable(s) with large variance detected: %s. ",
+          "The default priors assume standardized variables (mean 0, SD 1): with JAGS and NIMBLE, ",
+          "residual SD ~ Uniform(0, 100) and intercepts and slopes ~ Normal(0, SD 10); with NumPyro, ",
+          "residual SD ~ HalfNormal(2) and intercepts and slopes ~ Normal(0, SD 2.5). ",
+          "On this scale they can truncate the residual SD or pull estimates towards zero. ",
+          "Standardize the variable(s) (e.g. with scale()), or, with JAGS or NIMBLE, give priors ",
+          "suited to their scale via the 'priors' argument (see vignette('07_custom_priors', package = 'because'))."
+        ),
         msg_vars
       ),
       call. = FALSE

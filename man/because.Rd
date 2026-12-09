@@ -65,8 +65,10 @@ this must be a named list of data frames (one per scale/level).}
 for modeling correlated residuals.}
 
 \item{engine}{Bayesian backend: \code{"jags"} (default), \code{"nimble"}, or \code{"numpyro"}.
-Note: For Gaussian models, the framework now uses a robust, scale-invariant \code{Uniform(0, 100)}
-prior on the standard deviation across all engines, replacing legacy precision priors.}
+The default priors differ between engines: for example, the residual SD of a
+Gaussian response has a \code{Uniform(0, 100)} prior with JAGS and NIMBLE and a
+\code{HalfNormal(2)} prior with NumPyro. See
+\code{vignette("07_custom_priors", package = "because")} for all defaults.}
 
 \item{monitor}{Monitoring mode (e.g. "interpretable", "all", or "minimal").}
 
@@ -121,7 +123,10 @@ power. Set to \code{Inf} to disable subsampling.}
 
 \item{fix_latent}{How to fix the scale of latent variables ("loading" or "variance").}
 
-\item{prior_scale_fixed}{Numeric; scale parameter for Cauchy priors on fixed effects. Defaults to \code{sqrt(2)/2}.}
+\item{prior_scale_fixed}{Numeric; NumPyro engine only. Standard deviation of
+the normal priors on intercepts and slopes. If \code{NULL} (default), 2.5 for
+Gaussian and negative binomial responses and 1 for other families. Ignored
+by JAGS and NIMBLE, whose defaults can be changed with \code{priors}.}
 
 \item{parallel}{Logical; if \code{TRUE}, runs MCMC chains in parallel across CPU cores.
 Automatically set to \code{TRUE} if \code{n.cores > 1} is explicitly specified by the user.}
