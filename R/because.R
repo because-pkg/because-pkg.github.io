@@ -34,9 +34,11 @@
 #'   If omitted, `because` will attempt to auto-detect levels based on column availability.
 #' @param link_vars (Hierarchical) A named character vector specifying the columns used to 
 #'   link data frames across levels (e.g., `c(site = "SiteID")`).
-#' @param engine Bayesian backend: `"jags"` (default), `"nimble"`, or `"numpyro"`. 
-#'   Note: For Gaussian models, the framework now uses a robust, scale-invariant `Uniform(0, 100)`
-#'   prior on the standard deviation across all engines, replacing legacy precision priors.
+#' @param engine Bayesian backend: `"jags"` (default), `"nimble"`, or `"numpyro"`.
+#'   The default priors differ between engines: for example, the residual SD of a
+#'   Gaussian response has a `Uniform(0, 100)` prior with JAGS and NIMBLE and a
+#'   `HalfNormal(2)` prior with NumPyro. See
+#'   `vignette("07_custom_priors", package = "because")` for all defaults.
 #' @param n.iter Total MCMC iterations per chain (default = 12500 for `"jags"`/`"nimble"`, 2000 for `"numpyro"`).
 #' @param n.burnin Number of burn-in/warmup iterations (default = 20% of `n.iter` for `"jags"`/`"nimble"`, 50% of `n.iter` for `"numpyro"`).
 #' @param n.chains Number of independent MCMC chains (default = 3).
@@ -56,7 +58,10 @@
 #' @param adapt_delta Target acceptance probability for the NUTS sampler (NumPyro only, default = 0.95).
 #'   Increase towards 1 (e.g., `0.99`) for complex posteriors with funnel geometry or many
 #'   competing variance components. Higher values slow sampling but improve mixing.
-#' @param prior_scale_fixed Numeric; scale parameter for Cauchy priors on fixed effects. Defaults to `sqrt(2)/2`.
+#' @param prior_scale_fixed Numeric; NumPyro engine only. Standard deviation of
+#'   the normal priors on intercepts and slopes. If `NULL` (default), 2.5 for
+#'   Gaussian and negative binomial responses and 1 for other families. Ignored
+#'   by JAGS and NIMBLE, whose defaults can be changed with `priors`.
 #' @param max_treedepth Maximum tree depth for the NUTS sampler (NumPyro only, default = 10).
 #'   Increase to 12 or 14 if you see many divergent transitions or very low n.eff.
 #' @param quiet Logical; if `TRUE`, suppresses status messages and progress bars.

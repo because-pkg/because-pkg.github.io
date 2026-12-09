@@ -21,8 +21,16 @@
 #' For each path, it identifies the corresponding regression coefficients (\code{beta_...})
 #' and computes their product across all MCMC samples.
 #'
-#' \strong{Note:} This assumes linear relationships for indirect effects (\eqn{\beta_1 \times \beta_2}).
-#' For non-linear models, this is an approximation of the average causal effect.
+#' \strong{Note:} The product of coefficients (\eqn{\beta_1 \times \beta_2}) is the
+#' indirect effect only when every equation on the path is linear: a Gaussian
+#' response with an identity link, and no interaction or polynomial term that
+#' involves a variable on the path. With a log or logit link (Poisson, binomial,
+#' negative binomial, ordinal, ...) the product is on the link scale and is
+#' not the natural indirect effect on the response scale; it can differ a lot
+#' and even change sign. Interaction and polynomial terms are left out of the
+#' product. In both cases a warning is given. For such models, compare
+#' interventions on the response scale with \code{\link{do}()} instead, or see
+#' \code{vignette("04_mediation", package = "because")}.
 #'
 #' @importFrom igraph graph_from_data_frame all_simple_paths as_ids
 #' @importFrom stats sd quantile
@@ -89,6 +97,36 @@ because_mediation <- function(fit, exposure, outcome, prob = 0.95) {
     if (length(paths_raw) == 0) {
         message("No directed paths found from ", exposure, " to ", outcome, ".")
         return(NULL)
+    }
+
+    # Warn when the product of coefficients is not the indirect effect
+    path_nodes <- unique(unlist(lapply(paths_raw, igraph::as_ids)))
+    responses_on_path <- setdiff(path_nodes, exposure)
+    fam_of <- function(v) {
+        f <- if (!is.null(fit$family) && v %in% names(fit$family)) fit$family[[v]] else "gaussian"
+        tolower(as.character(f)[1])
+    }
+    non_linear <- responses_on_path[!vapply(responses_on_path, fam_of, character(1)) %in% c("gaussian", "normal")]
+    if (length(non_linear) > 0) {
+        warning(
+            "Path(s) from '", exposure, "' to '", outcome, "' include non-Gaussian response(s) (",
+            paste(sprintf("%s: %s", non_linear, vapply(non_linear, fam_of, character(1))), collapse = ", "),
+            "). The product of link-scale coefficients is not the indirect effect on the response scale; ",
+            "use do() to compare interventions instead. See ?because_mediation.",
+            call. = FALSE
+        )
+    }
+    term_parts <- strsplit(sub("_pow[0-9]+$", "", edges$from), "_x_", fixed = TRUE)
+    is_compound <- grepl("_x_|_pow[0-9]+$", edges$from)
+    involved <- is_compound & vapply(term_parts, function(pp) any(pp %in% path_nodes), logical(1)) &
+        edges$to %in% path_nodes
+    if (any(involved)) {
+        warning(
+            "Interaction or polynomial term(s) involving variables on the path are not included ",
+            "in the product of coefficients: ", paste(unique(edges$from[involved]), collapse = ", "),
+            ". Use do() to compare interventions instead. See ?because_mediation.",
+            call. = FALSE
+        )
     }
 
     # 3. Process Paths and Calculate Effects
