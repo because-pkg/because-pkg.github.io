@@ -13,7 +13,8 @@ knitr::opts_chunk$set(
   collapse = TRUE,
   comment = "#>",
   warning = FALSE,
-  message = FALSE
+  message = FALSE,
+  eval = identical(Sys.getenv("IN_PKGDOWN"), "true")
 )
 ```
 
