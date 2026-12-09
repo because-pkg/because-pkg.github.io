@@ -1,13 +1,17 @@
 #' Causal Interventions for Structural Equation Models
 #'
-#' Evaluates counterfactuals using Pearl's do-operator. Supports atomic
+#' Simulates the effect of interventions using Pearl's do-operator. Supports atomic
 #' interventions (setting a variable to a fixed value), shift interventions
 #' (adding a constant to the natural value), and stochastic interventions
 #' (drawing from a distribution).
 #'
+#' \code{because_do()} is the same function under a name that cannot clash
+#' with \code{dplyr::do()}. \code{do()} works on \code{because} fits
+#' whichever of the two packages was attached last.
+#'
 #' @param object A fitted model object.
 #' @param ... Interventions. Can be numeric constants, formulas, or expressions.
-#' @return Intervened data or counterfactual samples.
+#' @return Intervened data or simulated draws.
 #' @export
 do <- function(object, ...) {
     UseMethod("do")
@@ -22,7 +26,7 @@ because_do <- do
 #' @description
 #' This method implements Pearl's do-operator for Bayesian Structural Equation 
 #' Models fitted with \code{because}. It topologically propagates interventions 
-#' downstream through the causal graph to simulate counterfactual outcomes.
+#' downstream through the causal graph to simulate outcomes under the intervention.
 #'
 #' @param object A fitted \code{because} model object.
 #' @param ... Interventions specified as name-value pairs. Supported types include:
@@ -47,6 +51,19 @@ because_do <- do
 #'   assign the scaled column to an existing data frame, e.g., \code{df$X <- scale(X)}.
 #' @return An object of class \code{because_counterfactual} (a list) containing 
 #'   \code{[ndraws x N_obs]} matrices for each endogenous variable under the intervention.
+#'
+#' @section Interventions, not unit-level counterfactuals:
+#'   \code{do()} answers interventional questions: what the response would look
+#'   like, on average and with its uncertainty, if a variable were set or shifted
+#'   for the observations in the data. Exogenous variables (those without an
+#'   equation) keep their observed values; every other variable that is not
+#'   intervened on is drawn afresh from its posterior predictive distribution,
+#'   including new residual noise. It does not hold each observation's own residuals fixed
+#'   (Pearl's abduction step), so the result is not the counterfactual
+#'   \emph{for that particular observation}; per-observation values in the
+#'   returned matrices should not be read that way. Averages and contrasts across
+#'   observations (as reported by \code{summary()}) are the intended use. The
+#'   class name \code{because_counterfactual} is kept for compatibility.
 #'
 #' @section Warning on Scaled Data:
 #'   If you scaled your data (e.g., z-scoring) prior to fitting the model to obtain 
@@ -78,6 +95,7 @@ because_do <- do
 #' res_stoch <- do(fit, X = ~ rnorm(n, mean = . + 5, sd = 0.5))
 #' }
 #' @export
+#' @exportS3Method dplyr::do
 do.because <- function(object, ..., ndraws = NULL, re_formula = NULL, raw_scale = FALSE) {
     interventions <- list(...)
     if (length(interventions) == 1 && is.list(interventions[[1]])) {
@@ -379,8 +397,8 @@ summary.because_counterfactual <- function(object, ...) {
 
 #' @export
 print.summary_because_counterfactual <- function(x, ...) {
-    cat("Counterfactual Simulation Summary\n")
-    cat("---------------------------------\n")
+    cat("Intervention Simulation Summary\n")
+    cat("-------------------------------\n")
     cat("Estimates represent the global expectation (averaged across all observations)\n")
     cat("under the intervened causal structure.\n\n")
     

@@ -50,7 +50,6 @@ if (getRversion() >= "2.15.1") {
         "Upper80",
         "Upper95",
         "compound_group",
-        "fixed_equations_temp",
         "group",
         "mag_exogenous_vars"
     ))
@@ -67,11 +66,14 @@ if (getRversion() >= "2.15.1") {
 .onLoad <- function(libname, pkgname) {
   # Point reticulate to because_env BEFORE Python is initialized.
   # use_virtualenv() is too late once RStudio (or another package) has already
-  # started Python.  Setting RETICULATE_PYTHON here — at namespace load time —
+  # started Python.  Setting RETICULATE_PYTHON here - at namespace load time -
   # ensures because_env's interpreter wins even in RStudio sessions.
   if (requireNamespace("reticulate", quietly = TRUE)) {
-    # Only act if Python has not been initialised yet
-    if (!reticulate::py_available(initialize = FALSE)) {
+    # Only act if Python has not been initialised yet, and never override a
+    # Python the user has chosen with RETICULATE_PYTHON / RETICULATE_PYTHON_ENV.
+    user_choice <- nzchar(Sys.getenv("RETICULATE_PYTHON")) ||
+      nzchar(Sys.getenv("RETICULATE_PYTHON_ENV"))
+    if (!user_choice && !reticulate::py_available(initialize = FALSE)) {
       # Prefer virtualenv, fall back to conda
       venv_python <- file.path(
         reticulate::virtualenv_root(), "because_env", "bin", "python"
