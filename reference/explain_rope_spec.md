@@ -5,7 +5,7 @@ Format human-readable explanations of ROPE intervals
 ## Usage
 
 ``` r
-explain_rope_spec(resolved_df, data = NULL)
+explain_rope_spec(resolved_df, data = NULL, standardized = FALSE)
 ```
 
 ## Arguments
@@ -17,6 +17,11 @@ explain_rope_spec(resolved_df, data = NULL)
 - data:
 
   Optional model data frame to check if Gaussian traits are standardized
+
+- standardized:
+
+  Logical. If TRUE, formats explanations on the standardized SD / latent
+  liability scale.
 
 ## Value
 

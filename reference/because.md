@@ -289,8 +289,8 @@ because(
 
   Additional arguments passed to structure preparation methods (e.g.,
   for `multiPhylo` phylogenetic structures in `because.phybase`:
-  `tree_method = "ensemble"` default or `"dcat"`, where `n.chains` sets
-  the number of independent MCMC chains run per tree).
+  `tree_method = "ensemble"` (the default) or `"dcat"`, where `n.chains`
+  sets the number of independent MCMC chains run per tree).
 
 ## Value
 

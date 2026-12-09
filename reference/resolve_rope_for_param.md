@@ -2,13 +2,13 @@
 
 Resolves in priority:
 
-1.  Exact parameter match (e.g. rope\["beta_abundance_prey"\])
+1.  Exact parameter match (e.g. `rope[["beta_abundance_prey"]]`)
 
-2.  Response variable match (e.g. rope\["abundance"\])
+2.  Response variable match (e.g. `rope[["abundance"]]`)
 
-3.  Distribution family match (e.g. rope\["poisson"\])
+3.  Distribution family match (e.g. `rope[["poisson"]]`)
 
-4.  List default (rope\["default"\])
+4.  List default (`rope[["default"]]`)
 
 5.  Principled family default (get_family_default_rope)
 
