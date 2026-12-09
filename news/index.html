@@ -34,6 +34,19 @@
     </div>
 
     <div class="section level2">
+<h2 class="pkg-version" data-toc-text="development version" id="because-development-version">because (development version)<a class="anchor" aria-label="anchor" href="#because-development-version"></a></h2>
+<div class="section level3">
+<h3 id="changes-development-version">Changes<a class="anchor" aria-label="anchor" href="#changes-development-version"></a></h3>
+<ul><li>
+<strong>One option for both NumPyro checkpoints</strong>: <code>options(because.checkpoint = TRUE)</code> now also turns on the <code>.npz</code> checkpoint written by <code>because_py</code>, and a message gives its path. Before, that needed the <code>BECAUSE_CHECKPOINT</code> environment variable, set before Python started; <code><a href="https://rdrr.io/r/base/Sys.setenv.html" class="external-link">Sys.setenv()</a></code> later in the session had no effect.</li>
+</ul></div>
+<div class="section level3">
+<h3 id="documentation-development-version">Documentation<a class="anchor" aria-label="anchor" href="#documentation-development-version"></a></h3>
+<ul><li>
+<code><a href="../reference/because.html">?because</a></code> has a new section, “Checkpoints (NumPyro engine)”: what checkpoints are, how to turn them on, where the files go and how to load them.</li>
+</ul><hr></div>
+</div>
+    <div class="section level2">
 <h2 class="pkg-version" data-toc-text="1.10.1" id="because-1101-2026-12-08">because 1.10.1 (2026-12-08)<a class="anchor" aria-label="anchor" href="#because-1101-2026-12-08"></a></h2>
 <div class="section level3">
 <h3 id="bug-fixes-1-10-1">Bug Fixes<a class="anchor" aria-label="anchor" href="#bug-fixes-1-10-1"></a></h3>

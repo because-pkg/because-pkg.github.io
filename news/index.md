@@ -1,5 +1,25 @@
 # Changelog
 
+## because (development version)
+
+### Changes
+
+- **One option for both NumPyro checkpoints**:
+  `options(because.checkpoint = TRUE)` now also turns on the `.npz`
+  checkpoint written by `because_py`, and a message gives its path.
+  Before, that needed the `BECAUSE_CHECKPOINT` environment variable, set
+  before Python started;
+  [`Sys.setenv()`](https://rdrr.io/r/base/Sys.setenv.html) later in the
+  session had no effect.
+
+### Documentation
+
+- [`?because`](https://because-pkg.github.io/because/reference/because.md)
+  has a new section, “Checkpoints (NumPyro engine)”: what checkpoints
+  are, how to turn them on, where the files go and how to load them.
+
+------------------------------------------------------------------------
+
 ## because 1.10.1 (2026-12-08)
 
 ### Bug Fixes

@@ -185,6 +185,11 @@ are using Miniconda/Conda), we highly recommend referring to the
 Guide](https://because-pkg.github.io/because_py/articles/installation.html)**
 for comprehensive troubleshooting and dedicated environment setups.
 
+NumPyro fits can save a checkpoint of the posterior draws to a temporary
+file, so a long run is not lost if something fails after sampling. See
+“Checkpoints (NumPyro engine)” in
+[`?because`](https://because-pkg.github.io/because/reference/because.md).
+
 ## Citation
 
 To cite `because` in publications, please use:
