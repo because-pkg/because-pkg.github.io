@@ -168,7 +168,7 @@ Supported for \code{engine = "jags"} and \code{engine = "nimble"} only; supplyin
 \item{aggregate_crossscale}{Optional. Set to \code{"all"} to aggregate all cross-scale d-sep tests (evaluating coarse-scale conditional independencies by aggregating fine-scale data via group means), or provide a numeric vector specifying specific test indices to aggregate. By default, paths between a fine-scale and coarse-scale variable are flattened with hierarchical random effects instead.}
 
 \item{...}{Additional arguments passed to structure preparation methods (e.g., for \code{multiPhylo}
-phylogenetic structures in \code{because.phybase}: \code{tree_method = "ensemble"} \link{default} or \code{"dcat"},
+phylogenetic structures in \code{because.phybase}: \code{tree_method = "ensemble"} (the default) or \code{"dcat"},
 where \code{n.chains} sets the number of independent MCMC chains run per tree).}
 }
 \value{
