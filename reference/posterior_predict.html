@@ -11,7 +11,7 @@ which returns an [ndraws x N_obs] matrix of simulated response values.
 These draws are the basis for pp_check.
 This function generates simulated data (\(y_{rep}\)) from the posterior distribution
 of a fitted because model. These draws are used for posterior predictive checks (PPC)
-and model validation."><meta property="og:image" content="https://because-pkg.github.io/because/logo.png"></head><body>
+and model validation."><meta property="og:image" content="https://because-pkg.github.io/logo.png"></head><body>
     <a href="#main" class="visually-hidden-focusable">Skip to contents</a>
 
 
@@ -91,7 +91,19 @@ If <code>NULL</code>, takes the first response variable in the model.</p></dd>
 
 
 <dt id="arg-newdata">newdata<a class="anchor" aria-label="anchor" href="#arg-newdata"></a></dt>
-<dd><p>Optional new data frame for prediction. Currently ignored.</p></dd>
+<dd><p>Optional data frame of new observations to predict. It needs
+the columns the response's predictors are built from (the original
+variables: dummy columns, interactions and powers such as <code>I(x^2)</code> are
+rebuilt from them); the response column is not needed. Categorical
+variables must use levels present in the fitted data. One prediction is
+returned per row. A missing predictor is an error: values are never taken
+from the fitted data. For random effects whose group effects were
+monitored (e.g. <code>u_Y_G</code>), rows are matched to their group by the
+grouping column; a group not in the fitted data, or a missing grouping
+column, gets a new group effect drawn from the fitted group distribution.
+Otherwise the group variance is added to the predictive spread. A list of
+data frames (hierarchical data) uses the fitted data for anything it lacks.
+If <code>NULL</code> (default), predictions are for the fitted data.</p></dd>
 
 
 <dt id="arg-ndraws">ndraws<a class="anchor" aria-label="anchor" href="#arg-ndraws"></a></dt>

@@ -17,8 +17,8 @@ might want to inject specific information:
     instrument and want to fix or constrain the residual variance.
 
 This vignette demonstrates how to use the `priors` argument in
-[`because()`](https://because-pkg.github.io/because/reference/because.md)
-to override default priors and inject your own mechanistic constraints.
+[`because()`](https://because-pkg.github.io/reference/because.md) to
+override default priors and inject your own mechanistic constraints.
 
 ## Example 1: Comparing Default and Custom Priors
 
@@ -51,11 +51,14 @@ df <- data.frame(Temp_Centered, Growth_g_day)
 ### Default Model
 
 Let’s fit a standard model first. By default, `because` assigns **weakly
-informative** Gaussian priors (`dnorm(0, 0.01)`) to intercepts (`alpha`)
-and slopes (`beta`). This corresponds to a Standard Deviation of 10.
-These anchors are broad enough to be uninformative for scientific data
-while preventing the numerical instability and convergence failure (Rhat
-\> 1.1) often seen with extremely “flat” priors in complex hierarchical
+informative** Gaussian priors (`dnorm(0, 0.01)`) to the intercepts
+(`alpha`) and slopes (`beta`) of Gaussian responses. This corresponds to
+a Standard Deviation of 10. Responses with a link function (Poisson,
+binomial, negative binomial, ordinal, …) get `dnorm(0, 1)` (SD = 1)
+instead, because their coefficients are on the log or logit scale. These
+anchors are broad enough to be uninformative for scientific data while
+preventing the numerical instability and convergence failure (Rhat \>
+1.1) often seen with extremely “flat” priors in complex hierarchical
 models.
 
 For Gaussian response variables, the **residual standard deviation**
@@ -227,23 +230,23 @@ measurement protocol with a documented coefficient of variation.
 
 > \[!NOTE\] **Distinction from `variability` argument**: The
 > `variability` argument in
-> [`because()`](https://because-pkg.github.io/because/reference/because.md)
-> is designed for **Measurement Error** in predictors
-> (Error-in-Variables) or when you have repeated measures per
-> individual.
+> [`because()`](https://because-pkg.github.io/reference/because.md) is
+> designed for **Measurement Error** in predictors (Error-in-Variables)
+> or when you have repeated measures per individual.
 >
 > Custom priors on `sigma_e_*`, shown below, are for providing
 > information about the **Residual Variance** of the *response* variable
 > (which includes both Process Error and unrecognised Observation
 > Error).
 
-> \[!TIP\] **Why `sigma_e` and not `tau_e`?** Since version `>= 0.5`,
-> `because` priors Gaussian residual error on the **standard deviation**
-> scale (`sigma_e ~ dunif(0, 100)`). This is scale-invariant: it works
-> correctly whether your response variable is in grams or tonnes. The
-> precision `tau_e` is derived deterministically as
-> `tau_e <- 1 / (sigma_e * sigma_e)` and **cannot be given a prior
-> directly** — use `sigma_e_*` as the override key.
+> \[!TIP\] **Which name to use?** `because` puts the prior for Gaussian
+> residual error on the **standard deviation** scale:
+> `sigma_{Response}_res ~ dunif(0, 100)`, and derives the precision as
+> `tau_res_{Response} <- 1 / (sigma_{Response}_res * sigma_{Response}_res)`.
+> To change it, give a prior for `sigma_{Response}_res` (the name you
+> see in [`summary()`](https://rdrr.io/r/base/summary.html));
+> `sigma_e_{Response}` is accepted as a shorter alias and is used in the
+> example below. Both keep the standard-deviation scale.
 
 For example, if field protocol experience tells you that measurement
 noise in growth measurements is typically 1–3 g/day, you can constrain
@@ -289,35 +292,51 @@ plot_posterior(
 )
 ```
 
-> \[!NOTE\] **Legacy `tau_e_*` overrides**: If you previously used
-> `priors = list(tau_e_Response = "dgamma(...)")`, this still works —
-> `because` checks for a `tau_e_*` entry in `priors` first and uses it
-> verbatim, bypassing the sigma parameterisation entirely. This ensures
-> backward compatibility.
+> \[!NOTE\] **Priors on the precision**: a prior given for the precision
+> itself, e.g. `priors = list(tau_res_Growth_g_day = "dgamma(1, 1)")`,
+> is used verbatim instead of the standard-deviation prior. The older
+> name `tau_e_{Response}` is **not** recognised: a prior given under
+> that name is ignored, so use `tau_res_{Response}`.
 
 ## Default Priors Reference
 
 It is important to know what you are overriding. `because` aims to use
 **weakly informative** defaults that provide minimal regularization
-while allowing the data to dominate the posterior.
+while allowing the data to dominate the posterior. The defaults differ
+between engines: custom priors (this vignette) work with JAGS and NIMBLE
+only, and NumPyro uses its own defaults, listed in the last column for
+comparison. With NumPyro, `prior_scale_fixed` sets the SD of the
+intercept and slope priors; it has no effect with JAGS or NIMBLE.
 
-| Parameter Type | Parameter Name | Default Prior | Description |
+JAGS and NIMBLE write normal priors as `dnorm(mean, precision)`; the
+NumPyro column uses `Normal(mean, SD)`.
+
+| Parameter | Name in the model | JAGS / NIMBLE default | NumPyro default |
 |:---|:---|:---|:---|
-| **Intercepts** | `alpha_*` | `dnorm(0, 0.01)` | Weakly Informative SD = 10 |
-| **Coefficients** | `beta_*` | `dnorm(0, 0.01)` | Weakly Informative SD = 10 |
-| **Residual SD (Gaussian)** | `sigma_e_*` | `dunif(0, 100)` | Half-uniform on σ; scale-invariant, robust to raw or standardised data. Override with `sigma_e_*` in `priors`. |
-| **Residual Precision (Gaussian)** | `tau_e_*` | *derived* | Set deterministically as `1/(sigma_e * sigma_e)`. Not assigned a prior directly. |
-| **Precision (other families)** | `tau_*` | `dgamma(1, 1)` | Gamma(1,1) for non-Gaussian precision components (random effects). |
-| **Phylo Signal** | `lambda_*` | `dunif(0, 1)` | Uniform on \[0,1\] |
-| **Zero-Inflation** | `psi_*` | `dbeta(1, 1)` | Beta(1,1) (Uniform on \[0,1\]) |
-| **Ordinal Cutpoints** | `cutpoint_*` | `dnorm(0, 0.01)` | SD = 10 |
-| **NegBinomial Size** | `r_*` | `dgamma(0.01, 0.01)` | Wide Gamma for dispersion parameter |
+| Intercept, Gaussian response | `alpha_{Response}` | `dnorm(0, 0.01)` (SD = 10) | `Normal(0, 2.5)` |
+| Intercept, other families | `alpha_{Response}` | `dnorm(0, 1)` (SD = 1) | `Normal(0, 1)`; negative binomial `Normal(0, 2.5)` |
+| Slope, Gaussian response | `beta_{Response}_{Predictor}` | `dnorm(0, 0.01)` (SD = 10) | `Normal(0, 2.5)` |
+| Slope, other families | `beta_{Response}_{Predictor}` | `dnorm(0, 1)` (SD = 1) | `Normal(0, 1)`; negative binomial `Normal(0, 2.5)` |
+| Residual SD, Gaussian | `sigma_{Response}_res` | `dunif(0, 100)` | `HalfNormal(2)`; with random effects or a structure, the total SD is `HalfNormal(2)` and is split between components by a `Beta(2, 2)` (two components) or `Dirichlet(2, ...)` proportion |
+| Residual precision, Gaussian | `tau_res_{Response}` | derived: `1 / sigma^2` | not used |
+| Random-effect / structure precision, Gaussian | `tau_u_{Response}_{Group}` | `dgamma(1, 1)` | share of the total SD (row above) |
+| Random-effect / structure precision, other families | `tau_u_{Response}_{Group}` | `dgamma(10, 10)` | SD: `HalfNormal(1)` for Poisson, binomial and negative binomial; `HalfNormal(2)` otherwise |
+| Random-effect / structure SD | `sigma_{Response}_{Group}` | derived: `1 / sqrt(tau_u)` | sampled (see above) |
+| Phylogenetic signal | `lambda...` (e.g. `lambdaY`, `lambda_Y_phylo`) | derived: share of variance from the structure | derived from the variance proportion |
+| Zero-inflation probability | `psi_{Response}` | `dunif(0, 1)` | logit scale: `Normal(0, 2)` |
+| Ordinal cutpoints | `cutpoint_raw_{Response}` | `dnorm(0, 0.1)` (SD = 3.2); later cutpoints add [`exp()`](https://rdrr.io/r/base/Log.html) of the next draw | first `Normal(0, 5)`, then `Exponential(1)` increments |
+| Negative binomial size | `r_{Response}` | `dgamma(2, 0.1)` | `Gamma(2, 0.1)` |
 
 > **Precision vs Variance**: JAGS uses precision \tau = 1/\sigma^2. A
 > prior of `dnorm(0, 0.01)` means a normal distribution with mean 0 and
 > precision 0.01, which corresponds to a variance of 100 (SD = 10). This
 > is uninformative for most standardized biological effects but remains
 > numerically stable during adaptation.
+
+> **Checking the defaults**: the table describes the current defaults;
+> the authoritative source is the model code itself.
+> [`because_model()`](https://because-pkg.github.io/reference/because_model.md)
+> returns it without running MCMC (see the end of this vignette).
 
 ## Parameter Names Reference
 
@@ -328,31 +347,40 @@ Common patterns:
 
 - `alpha_{Response}`: Intercept
 - `beta_{Response}_{Predictor}`: Regression coefficient
-- `sigma_e_{Response}`: Residual standard deviation for Gaussian
-  responses — **use this key in `priors` to override the default
-  `dunif(0, 100)`**
-- `tau_e_{Response}`: Residual precision (derived from `sigma_e`; not
-  directly set via priors — use `sigma_e_*` instead)
-- `lambda_{Response}`: Phylogenetic signal (0–1)
+- `sigma_{Response}_res`: Residual standard deviation for Gaussian
+  responses — **use this key (or its alias `sigma_e_{Response}`) in
+  `priors` to override the default `dunif(0, 100)`**
+- `tau_res_{Response}`: Residual precision (derived from the SD; a prior
+  given under this name replaces the SD prior)
+- `tau_u_{Response}_{Group}`: Precision of a random effect or covariance
+  structure
+- `lambda...` (e.g. `lambdaY`, `lambda_Y_phylo`): Phylogenetic signal
+  (0–1), derived from the variance components
 - `r_{Response}`: Negative Binomial size / dispersion parameter
   (defaults to weakly informative `dgamma(2, 0.1)`)
 - `psi_{Response}`: Zero-inflation probability (defaults to
   `dunif(0, 1)`)
 
-If you are unsure, run a quick model with `n.adapt=0, n.iter=0` (just
-compilation) and check the generated model code:
+If you are unsure, generate the model code without running any MCMC and
+look up the names:
 
 ``` r
 
-fit_check <- because(
+model_check <- because_model(
     equations = list(Growth_g_day ~ Temp_Centered),
-    data = df,
-    n.iter = 0, quiet = TRUE
+    quiet = TRUE
 )
 
-# Print the JAGS model
-fit_check$model
+# Print the JAGS model code
+cat(model_check$model)
 ```
+
+For a model you have already fitted, the same code is in
+`fit$model_code`.
+
+> **Check the spelling**: a prior whose name does not match a parameter
+> in the model is ignored without a warning. Compare your names with the
+> model code above.
 
 ## References
 

@@ -144,7 +144,7 @@ traditional across-chain \hat{R} can be misleading: chains sampling
 different structures may legitimately differ in parameter estimates if
 the structures imply differing biology.
 
-[`check_multicov()`](https://because-pkg.github.io/because/reference/check_multicov.md)
+[`check_multicov()`](https://because-pkg.github.io/reference/check_multicov.md)
 partitions variance across levels: - **\hat{R}\_{\text{MCMC}}**:
 Convergence within each individual structure across its replicate chains
 (\max_k \hat{R}\_k). - **\hat{R}\_{\text{within\\group}}**: Sensitivity
@@ -167,8 +167,8 @@ Posterior predictive checks (PPCs) compare the **observed data** to data
 simulated data should resemble the real data.
 
 `because` implements PPCs via
-[`pp_check()`](https://because-pkg.github.io/because/reference/pp_check.md),
-a wrapper around the `bayesplot` package.
+[`pp_check()`](https://because-pkg.github.io/reference/pp_check.md), a
+wrapper around the `bayesplot` package.
 
 #### 2.1 Density Overlay
 
@@ -372,7 +372,7 @@ difference from the best model; `weight` is the approximate model weight
 #### 5.2 Run and Compare Multiple Specifications Simultaneously
 
 For a larger model selection exercise,
-[`because_compare()`](https://because-pkg.github.io/because/reference/because_compare.md)
+[`because_compare()`](https://because-pkg.github.io/reference/because_compare.md)
 can run multiple model specifications in parallel and return the
 comparison table directly:
 

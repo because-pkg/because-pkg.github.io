@@ -85,7 +85,7 @@ the engine understands the structural equations and the topology of your
 DAG, it automatically propagates interventions correctly while carrying
 forward the full posterior uncertainty of the model.</p>
 <div class="sourceCode" id="cb1"><pre class="downlit sourceCode r">
-<code class="sourceCode R"><span><span class="kw"><a href="https://rdrr.io/r/base/library.html" class="external-link">library</a></span><span class="op">(</span><span class="va"><a href="https://because-pkg.github.io/because">because</a></span><span class="op">)</span></span></code></pre></div>
+<code class="sourceCode R"><span><span class="kw"><a href="https://rdrr.io/r/base/library.html" class="external-link">library</a></span><span class="op">(</span><span class="va"><a href="https://because-pkg.github.io/">because</a></span><span class="op">)</span></span></code></pre></div>
 </div>
 <div class="section level2">
 <h2 id="simulating-a-causal-system">Simulating a Causal System<a class="anchor" aria-label="anchor" href="#simulating-a-causal-system"></a>
@@ -146,8 +146,8 @@ standard deviations above the historical mean for every single site.</p>
 <span></span>
 <span><span class="co"># Summarize the counterfactual predictions globally</span></span>
 <span><span class="fu"><a href="https://rdrr.io/r/base/summary.html" class="external-link">summary</a></span><span class="op">(</span><span class="va">res_atomic</span><span class="op">)</span></span>
-<span><span class="co">#&gt; Counterfactual Simulation Summary</span></span>
-<span><span class="co">#&gt; ---------------------------------</span></span>
+<span><span class="co">#&gt; Intervention Simulation Summary</span></span>
+<span><span class="co">#&gt; -------------------------------</span></span>
 <span><span class="co">#&gt; Estimates represent the global expectation (averaged across all observations)</span></span>
 <span><span class="co">#&gt; under the intervened causal structure.</span></span>
 <span><span class="co">#&gt; </span></span>
@@ -171,8 +171,8 @@ variable.</p>
 <code class="sourceCode R"><span><span class="co"># Increase historical temperature by 1 standard deviation at every site</span></span>
 <span><span class="va">res_shift</span> <span class="op">&lt;-</span> <span class="fu"><a href="../reference/do.html">do</a></span><span class="op">(</span><span class="va">fit</span>, Temp <span class="op">=</span> <span class="op">~</span> <span class="va">.</span> <span class="op">+</span> <span class="fl">1</span><span class="op">)</span></span>
 <span><span class="fu"><a href="https://rdrr.io/r/base/summary.html" class="external-link">summary</a></span><span class="op">(</span><span class="va">res_shift</span><span class="op">)</span></span>
-<span><span class="co">#&gt; Counterfactual Simulation Summary</span></span>
-<span><span class="co">#&gt; ---------------------------------</span></span>
+<span><span class="co">#&gt; Intervention Simulation Summary</span></span>
+<span><span class="co">#&gt; -------------------------------</span></span>
 <span><span class="co">#&gt; Estimates represent the global expectation (averaged across all observations)</span></span>
 <span><span class="co">#&gt; under the intervened causal structure.</span></span>
 <span><span class="co">#&gt; </span></span>
@@ -201,8 +201,8 @@ back before running the simulation!</p>
 <span><span class="va">res_raw</span> <span class="op">&lt;-</span> <span class="fu"><a href="../reference/do.html">do</a></span><span class="op">(</span><span class="va">fit</span>, Temp <span class="op">=</span> <span class="op">~</span> <span class="va">.</span> <span class="op">+</span> <span class="fl">2</span>, raw_scale <span class="op">=</span> <span class="cn">TRUE</span><span class="op">)</span></span>
 <span></span>
 <span><span class="fu"><a href="https://rdrr.io/r/base/summary.html" class="external-link">summary</a></span><span class="op">(</span><span class="va">res_raw</span><span class="op">)</span></span>
-<span><span class="co">#&gt; Counterfactual Simulation Summary</span></span>
-<span><span class="co">#&gt; ---------------------------------</span></span>
+<span><span class="co">#&gt; Intervention Simulation Summary</span></span>
+<span><span class="co">#&gt; -------------------------------</span></span>
 <span><span class="co">#&gt; Estimates represent the global expectation (averaged across all observations)</span></span>
 <span><span class="co">#&gt; under the intervened causal structure.</span></span>
 <span><span class="co">#&gt; </span></span>
@@ -233,8 +233,8 @@ automatically rescale it back before simulation.</p>
 <span><span class="co"># (e.g., if it was 20C, it becomes 22C)</span></span>
 <span><span class="va">res_perc</span> <span class="op">&lt;-</span> <span class="fu"><a href="../reference/do.html">do</a></span><span class="op">(</span><span class="va">fit</span>, Temp <span class="op">=</span> <span class="st">"+10%"</span>, raw_scale <span class="op">=</span> <span class="cn">TRUE</span><span class="op">)</span></span>
 <span><span class="fu"><a href="https://rdrr.io/r/base/summary.html" class="external-link">summary</a></span><span class="op">(</span><span class="va">res_perc</span><span class="op">)</span></span>
-<span><span class="co">#&gt; Counterfactual Simulation Summary</span></span>
-<span><span class="co">#&gt; ---------------------------------</span></span>
+<span><span class="co">#&gt; Intervention Simulation Summary</span></span>
+<span><span class="co">#&gt; -------------------------------</span></span>
 <span><span class="co">#&gt; Estimates represent the global expectation (averaged across all observations)</span></span>
 <span><span class="co">#&gt; under the intervened causal structure.</span></span>
 <span><span class="co">#&gt; </span></span>
@@ -257,8 +257,8 @@ points.</p>
 <code class="sourceCode R"><span><span class="co"># Shift temperature by +1 SD, but add observation noise to the intervention</span></span>
 <span><span class="va">res_stoch</span> <span class="op">&lt;-</span> <span class="fu"><a href="../reference/do.html">do</a></span><span class="op">(</span><span class="va">fit</span>, Temp <span class="op">=</span> <span class="op">~</span> <span class="fu"><a href="https://rdrr.io/r/stats/Normal.html" class="external-link">rnorm</a></span><span class="op">(</span><span class="va">n</span>, mean <span class="op">=</span> <span class="va">.</span> <span class="op">+</span> <span class="fl">1</span>, sd <span class="op">=</span> <span class="fl">0.2</span><span class="op">)</span><span class="op">)</span></span>
 <span><span class="fu"><a href="https://rdrr.io/r/base/summary.html" class="external-link">summary</a></span><span class="op">(</span><span class="va">res_stoch</span><span class="op">)</span></span>
-<span><span class="co">#&gt; Counterfactual Simulation Summary</span></span>
-<span><span class="co">#&gt; ---------------------------------</span></span>
+<span><span class="co">#&gt; Intervention Simulation Summary</span></span>
+<span><span class="co">#&gt; -------------------------------</span></span>
 <span><span class="co">#&gt; Estimates represent the global expectation (averaged across all observations)</span></span>
 <span><span class="co">#&gt; under the intervened causal structure.</span></span>
 <span><span class="co">#&gt; </span></span>

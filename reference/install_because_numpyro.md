@@ -3,7 +3,7 @@
 This helper function installs the necessary Python dependencies
 (`numpyro`, `jax`) and the companion Python package (`because_py`)
 required to run the `numpyro` engine in
-[`because()`](https://because-pkg.github.io/because/reference/because.md).
+[`because()`](https://because-pkg.github.io/reference/because.md).
 
 ## Usage
 

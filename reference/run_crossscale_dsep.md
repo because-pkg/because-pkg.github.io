@@ -13,7 +13,7 @@ models:
     predictor's level (via `get_order_labels_hook`).
 
 4.  Fit the aggregated single-equation model natively via
-    [`because()`](https://because-pkg.github.io/because/reference/because.md)
+    [`because()`](https://because-pkg.github.io/reference/because.md)
     and return the posterior samples for the focal coefficient.
 
 ## Usage
@@ -50,7 +50,7 @@ run_crossscale_dsep(
 - cs_info:
 
   List returned by
-  [`detect_crossscale_dsep()`](https://because-pkg.github.io/because/reference/detect_crossscale_dsep.md).
+  [`detect_crossscale_dsep()`](https://because-pkg.github.io/reference/detect_crossscale_dsep.md).
 
 - original_data:
 
@@ -64,7 +64,7 @@ run_crossscale_dsep(
 
   Named list of structure objects (e.g. spatial matrices, phylogenetic
   trees), as passed to
-  [`because()`](https://because-pkg.github.io/because/reference/because.md).
+  [`because()`](https://because-pkg.github.io/reference/because.md).
 
 - family:
 

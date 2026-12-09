@@ -169,7 +169,7 @@ equations <- list(
 ```
 
 and finally we can fit the model with
-[`because()`](https://because-pkg.github.io/because/reference/because.md),
+[`because()`](https://because-pkg.github.io/reference/because.md),
 specifying the `multiscale` structure and the variable linking the
 datasets with the `link_vars` argument.
 

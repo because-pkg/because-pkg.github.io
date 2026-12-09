@@ -5,7 +5,7 @@
 `because` natively supports the most common distribution families
 (Gaussian, Poisson, Binomial, Negative Binomial, Ordinal, etc.). For
 specialised data types, the
-[`because_family()`](https://because-pkg.github.io/because/reference/because_family.md)
+[`because_family()`](https://because-pkg.github.io/reference/because_family.md)
 function lets you define any JAGS-compatible distribution as a drop-in
 replacement with no need to modify the core package.
 
@@ -79,10 +79,10 @@ student_t <- because_family(
 )
 ```
 
-[`because_family()`](https://because-pkg.github.io/because/reference/because_family.md)
+[`because_family()`](https://because-pkg.github.io/reference/because_family.md)
 returns a **constructor function** (`student_t`). Call it with no
 arguments to create the family object to pass to
-[`because()`](https://because-pkg.github.io/because/reference/because.md):
+[`because()`](https://because-pkg.github.io/reference/because.md):
 
 ``` r
 
@@ -269,7 +269,7 @@ Look for the likelihood loop and confirm that `{response}`, `{mu}`, and
 
 ### Advanced: The S3 Hook System for Extension Packages
 
-[`because_family()`](https://because-pkg.github.io/because/reference/because_family.md)
+[`because_family()`](https://because-pkg.github.io/reference/because_family.md)
 is built on a general S3 hook system that allows developers of extension
 packages to add full support for new families or covariance structures.
 
@@ -278,7 +278,7 @@ The key generics are documented in `R/generics.R`:
 | Generic | Purpose |
 |:---|:---|
 | `jags_family_definition` | Defines the JAGS likelihood block for a response variable |
-| `jags_family_likelihood` | Generates the per-observation likelihood code (used by [`because_family()`](https://because-pkg.github.io/because/reference/because_family.md)) |
+| `jags_family_likelihood` | Generates the per-observation likelihood code (used by [`because_family()`](https://because-pkg.github.io/reference/because_family.md)) |
 | `jags_family_precision_prior` | Sets the prior on the precision/dispersion parameter |
 | `prepare_structure_data` | Prepares custom covariance structures (e.g., trees, distance matrices) for JAGS |
 | `get_inits_hook` | Provides specialised MCMC starting values |
@@ -317,9 +317,9 @@ registerS3method(
 
 For custom **covariance structures** (e.g., spatial distance matrices),
 use
-[`because_structure()`](https://because-pkg.github.io/because/reference/because_structure.md)
+[`because_structure()`](https://because-pkg.github.io/reference/because_structure.md)
 — a parallel helper function described in
-[`?because_structure`](https://because-pkg.github.io/because/reference/because_structure.md).
+[`?because_structure`](https://because-pkg.github.io/reference/because_structure.md).
 
 ------------------------------------------------------------------------
 
@@ -327,11 +327,11 @@ use
 
 | Scenario | Tool | Key argument |
 |:---|:---|:---|
-| One-off custom distribution | [`because_family()`](https://because-pkg.github.io/because/reference/because_family.md) | `jags_likelihood`, `extra_priors` |
-| Heavy-tailed robust regression | [`because_family()`](https://because-pkg.github.io/because/reference/because_family.md) with [`dt()`](https://rdrr.io/r/stats/TDist.html) | `df_{response}` extra prior |
-| Proportions in (0,1) | [`because_family()`](https://because-pkg.github.io/because/reference/because_family.md) with [`dbeta()`](https://rdrr.io/r/stats/Beta.html) | logit link, `phi_{response}` |
-| Strictly positive data | [`because_family()`](https://because-pkg.github.io/because/reference/because_family.md) with `T(0,)` truncation | log link |
-| Custom covariance structure | [`because_structure()`](https://because-pkg.github.io/because/reference/because_structure.md) | `precision_fn` |
+| One-off custom distribution | [`because_family()`](https://because-pkg.github.io/reference/because_family.md) | `jags_likelihood`, `extra_priors` |
+| Heavy-tailed robust regression | [`because_family()`](https://because-pkg.github.io/reference/because_family.md) with [`dt()`](https://rdrr.io/r/stats/TDist.html) | `df_{response}` extra prior |
+| Proportions in (0,1) | [`because_family()`](https://because-pkg.github.io/reference/because_family.md) with [`dbeta()`](https://rdrr.io/r/stats/Beta.html) | logit link, `phi_{response}` |
+| Strictly positive data | [`because_family()`](https://because-pkg.github.io/reference/because_family.md) with `T(0,)` truncation | log link |
+| Custom covariance structure | [`because_structure()`](https://because-pkg.github.io/reference/because_structure.md) | `precision_fn` |
 | Reusable family for a package | S3 method for `jags_family_likelihood` | Register with [`registerS3method()`](https://rdrr.io/r/base/ns-internal.html) |
 
 ### References

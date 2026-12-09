@@ -14,11 +14,10 @@ intervention then ripples downstream through the causal graph.
 
 The `because` package natively supports Bayesian counterfactual
 simulations via the
-[`do()`](https://because-pkg.github.io/because/reference/do.md)
-operator. Because the engine understands the structural equations and
-the topology of your DAG, it automatically propagates interventions
-correctly while carrying forward the full posterior uncertainty of the
-model.
+[`do()`](https://because-pkg.github.io/reference/do.md) operator.
+Because the engine understands the structural equations and the topology
+of your DAG, it automatically propagates interventions correctly while
+carrying forward the full posterior uncertainty of the model.
 
 ``` r
 
@@ -71,10 +70,10 @@ fit <- because(eqs, data = df,
 
 ## The `do()` Operator
 
-The [`do()`](https://because-pkg.github.io/because/reference/do.md)
-function takes a fitted `because` model and a set of targeted
-interventions. It returns a `because_counterfactual` object containing
-matrices of simulated posterior draws for every variable in the graph.
+The [`do()`](https://because-pkg.github.io/reference/do.md) function
+takes a fitted `because` model and a set of targeted interventions. It
+returns a `because_counterfactual` object containing matrices of
+simulated posterior draws for every variable in the graph.
 
 ### 1. Atomic (Hard) Interventions
 
@@ -90,8 +89,8 @@ res_atomic <- do(fit, Temp = 2)
 
 # Summarize the counterfactual predictions globally
 summary(res_atomic)
-#> Counterfactual Simulation Summary
-#> ---------------------------------
+#> Intervention Simulation Summary
+#> -------------------------------
 #> Estimates represent the global expectation (averaged across all observations)
 #> under the intervened causal structure.
 #> 
@@ -116,8 +115,8 @@ where `.` represents the historical/natural values of the variable.
 # Increase historical temperature by 1 standard deviation at every site
 res_shift <- do(fit, Temp = ~ . + 1)
 summary(res_shift)
-#> Counterfactual Simulation Summary
-#> ---------------------------------
+#> Intervention Simulation Summary
+#> -------------------------------
 #> Estimates represent the global expectation (averaged across all observations)
 #> under the intervened causal structure.
 #> 
@@ -136,8 +135,8 @@ standard deviation, not 1 real-world unit.
 If you assigned your scaled data safely (`df$Temp <- scale(raw_Temp)`),
 `because` secretly saved the original raw mean and standard deviation.
 By using `raw_scale = TRUE`, you can tell the
-[`do()`](https://because-pkg.github.io/because/reference/do.md) operator
-to temporarily unscale the data, apply your intervention on the **raw
+[`do()`](https://because-pkg.github.io/reference/do.md) operator to
+temporarily unscale the data, apply your intervention on the **raw
 biological metric** (like +2°C), and then re-scale it back before
 running the simulation!
 
@@ -148,8 +147,8 @@ running the simulation!
 res_raw <- do(fit, Temp = ~ . + 2, raw_scale = TRUE)
 
 summary(res_raw)
-#> Counterfactual Simulation Summary
-#> ---------------------------------
+#> Intervention Simulation Summary
+#> -------------------------------
 #> Estimates represent the global expectation (averaged across all observations)
 #> under the intervened causal structure.
 #> 
@@ -182,8 +181,8 @@ back before simulation.
 # (e.g., if it was 20C, it becomes 22C)
 res_perc <- do(fit, Temp = "+10%", raw_scale = TRUE)
 summary(res_perc)
-#> Counterfactual Simulation Summary
-#> ---------------------------------
+#> Intervention Simulation Summary
+#> -------------------------------
 #> Estimates represent the global expectation (averaged across all observations)
 #> under the intervened causal structure.
 #> 
@@ -208,8 +207,8 @@ the formula to represent the number of data points.
 # Shift temperature by +1 SD, but add observation noise to the intervention
 res_stoch <- do(fit, Temp = ~ rnorm(n, mean = . + 1, sd = 0.2))
 summary(res_stoch)
-#> Counterfactual Simulation Summary
-#> ---------------------------------
+#> Intervention Simulation Summary
+#> -------------------------------
 #> Estimates represent the global expectation (averaged across all observations)
 #> under the intervened causal structure.
 #> 
@@ -226,8 +225,8 @@ for looking at the **global expected value** (averaged across all
 sites). But often, you want to map or analyze how specific sites
 responded to the intervention.
 
-The [`do()`](https://because-pkg.github.io/because/reference/do.md)
-operator returns the full `[ndraws x N_obs]` matrices.
+The [`do()`](https://because-pkg.github.io/reference/do.md) operator
+returns the full `[ndraws x N_obs]` matrices.
 
 ``` r
 

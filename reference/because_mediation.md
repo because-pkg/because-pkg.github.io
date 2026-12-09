@@ -15,7 +15,7 @@ because_mediation(fit, exposure, outcome, prob = 0.95)
 - fit:
 
   A fitted object from
-  [`because()`](https://because-pkg.github.io/because/reference/because.md).
+  [`because()`](https://because-pkg.github.io/reference/because.md).
 
 - exposure:
 
@@ -50,9 +50,18 @@ stored in the fit object. It uses `igraph` to find all simple paths from
 regression coefficients (`beta_...`) and computes their product across
 all MCMC samples.
 
-**Note:** This assumes linear relationships for indirect effects
-(\\\beta_1 \times \beta_2\\). For non-linear models, this is an
-approximation of the average causal effect.
+**Note:** The product of coefficients (\\\beta_1 \times \beta_2\\) is
+the indirect effect only when every equation on the path is linear: a
+Gaussian response with an identity link, and no interaction or
+polynomial term that involves a variable on the path. With a log or
+logit link (Poisson, binomial, negative binomial, ordinal, ...) the
+product is on the link scale and is not the natural indirect effect on
+the response scale; it can differ a lot and even change sign.
+Interaction and polynomial terms are left out of the product. In both
+cases a warning is given. For such models, compare interventions on the
+response scale with
+[`do()`](https://because-pkg.github.io/reference/do.md) instead, or see
+[`vignette("04_mediation", package = "because")`](https://because-pkg.github.io/articles/04_mediation.md).
 
 ## Examples
 

@@ -43,14 +43,14 @@ NumPyro code from standard R formulas. Key features include:
   structures.
 - **Latent Variables**: Support for explicitly including Latent
   variables or modelling induced correlations from latent common causes
-  with the Maximum Acyclic Graph (MAG) method.
+  with the Maximal Ancestral Graph (MAG) method.
 - **Causal inference tools**: Native support for d-separation and
   m-separation testing, mediation analysis, and **unified marginal
   effects** for comparing cross-family coefficients.
 - **Counterfactual Simulations**: A fully featured
-  [`do()`](https://because-pkg.github.io/because/reference/do.md)
-  operator to simulate structural policy interventions (atomic, shifts,
-  percentage, stochastic) using Pearl’s do-calculus.
+  [`do()`](https://because-pkg.github.io/reference/do.md) operator to
+  simulate structural policy interventions (atomic, shifts, percentage,
+  stochastic) using Pearl’s do-calculus.
 - **Marginal Effects**: `marginal_effects(fit)` converts log-odds/latent
   scales to “Expected Change” units (0-1 probabilities or unit values)
   for easy comparison across different variable types.
@@ -90,8 +90,8 @@ remotes::install_github("because-pkg/because", dependencies = TRUE, build_vignet
 > **Stay updated:** To receive email notifications when new versions or
 > features are released, click **Watch → Custom → Releases** at the top
 > right of the [GitHub
-> repository](https://github.com/because-pkg/because), or check the
-> [Changelog](https://because-pkg.github.io/because/news/).
+> repository](https://github.com/because-pkg/because-pkg.github.io), or
+> check the [Changelog](https://because-pkg.github.io/news/).
 
 ## Prerequisites
 
@@ -188,7 +188,7 @@ for comprehensive troubleshooting and dedicated environment setups.
 NumPyro fits can save a checkpoint of the posterior draws to a temporary
 file, so a long run is not lost if something fails after sampling. See
 “Checkpoints (NumPyro engine)” in
-[`?because`](https://because-pkg.github.io/because/reference/because.md).
+[`?because`](https://because-pkg.github.io/reference/because.md).
 
 ## Citation
 
@@ -206,4 +206,4 @@ To cite `because` in publications, please use:
 
 In text: \> von Hardenberg, A. (2026). *because: Bayesian Estimation of
 Causal Effects*. R package version 1.10.1,
-<https://github.com/achazhardenberg/because>.
+<https://because-pkg.github.io>.

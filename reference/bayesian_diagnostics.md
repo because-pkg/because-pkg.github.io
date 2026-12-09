@@ -8,28 +8,27 @@ posterior predictive discrepancies.
 
 Included diagnostics:
 
-- [`check_collinearity`](https://because-pkg.github.io/because/reference/check_collinearity.md)
+- [`check_collinearity`](https://because-pkg.github.io/reference/check_collinearity.md)
   /
-  [`bvif`](https://because-pkg.github.io/because/reference/check_collinearity.md):
+  [`bvif`](https://because-pkg.github.io/reference/check_collinearity.md):
   Leamer's Bayesian Variance Inflation Factor and posterior parameter
   correlation matrix.
 
-- [`check_normality`](https://because-pkg.github.io/because/reference/check_normality.md)
-  /
-  [`plot_qq`](https://because-pkg.github.io/because/reference/plot_qq.md):
+- [`check_normality`](https://because-pkg.github.io/reference/check_normality.md)
+  / [`plot_qq`](https://because-pkg.github.io/reference/plot_qq.md):
   Bayesian Q-Q check with empirical posterior predictive simulation
   envelopes and skewness/kurtosis discrepancies.
 
-- [`check_homoscedasticity`](https://because-pkg.github.io/because/reference/check_homoscedasticity.md):
+- [`check_homoscedasticity`](https://because-pkg.github.io/reference/check_homoscedasticity.md):
   Binned posterior residual standard deviations across fitted values and
   variance ratio discrepancies.
 
-- [`check_residual_structure`](https://because-pkg.github.io/because/reference/check_residual_structure.md):
+- [`check_residual_structure`](https://because-pkg.github.io/reference/check_residual_structure.md):
   Posterior distribution of the Variance Partition Coefficient
   (\\\lambda\_{\text{Bayes}}\\) for phylogenetic or spatial random
   effects.
 
-- [`check_model`](https://because-pkg.github.io/because/reference/check_model.md):
+- [`check_model`](https://because-pkg.github.io/reference/check_model.md):
   Unified multi-panel diagnostic dashboard.
 
 ## References

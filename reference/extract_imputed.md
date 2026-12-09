@@ -53,8 +53,8 @@ samples.
 Note: The imputed values are only available if they were monitored
 during the run. You must use `monitor = "all"` (or include the variable
 names in `monitor`) when running
-[`because()`](https://because-pkg.github.io/because/reference/because.md)
-to ensure these values are saved.
+[`because()`](https://because-pkg.github.io/reference/because.md) to
+ensure these values are saved.
 
 ## Examples
 

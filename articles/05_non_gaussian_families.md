@@ -7,11 +7,11 @@ normally distributed. Count data, binary outcomes, proportions, and
 ordered categories all require appropriate distributional assumptions.
 `because` natively supports a wide range of response families, all
 specified through the `family` argument of
-[`because()`](https://because-pkg.github.io/because/reference/because.md).
+[`because()`](https://because-pkg.github.io/reference/because.md).
 
 This vignette walks through each supported family with a worked
 ecological example, and demonstrates how to use
-[`marginal_effects()`](https://because-pkg.github.io/because/reference/marginal_effects.md)
+[`marginal_effects()`](https://because-pkg.github.io/reference/marginal_effects.md)
 to convert link-scale coefficients (log, logit) into interpretable
 expected-value effects.
 
@@ -108,7 +108,7 @@ count by e^{0.5} \approx 1.65.
 
 To get effects on the count scale (expected number of offspring per
 one-SD increase in each predictor), use
-[`marginal_effects()`](https://because-pkg.github.io/because/reference/marginal_effects.md):
+[`marginal_effects()`](https://because-pkg.github.io/reference/marginal_effects.md):
 
 ``` r
 
@@ -394,7 +394,7 @@ mixing slower. Recommendations:
 3.  **Check Rhat**: all parameters should have Rhat \< 1.05.
 4.  **Use the NIMBLE engine** for better mixing on non-Gaussian models:
     `engine = "nimble"` (see the [NIMBLE
-    vignette](https://because-pkg.github.io/because/articles/10_nimble_engine.md)).
+    vignette](https://because-pkg.github.io/articles/10_nimble_engine.md)).
 
 ### References
 

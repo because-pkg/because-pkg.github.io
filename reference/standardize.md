@@ -61,10 +61,9 @@ standardize(
 An updated object of class `c("because_standardized", "because")` with
 transformed posterior samples and updated summary statistics. Fully
 compatible with [`summary`](https://rdrr.io/r/base/summary.html),
-[`plot_coef`](https://because-pkg.github.io/because/reference/plot_coef.md),
-[`plot_rope`](https://because-pkg.github.io/because/reference/plot_rope.md),
-and
-[`plot_dag`](https://because-pkg.github.io/because/reference/plot_dag.md).
+[`plot_coef`](https://because-pkg.github.io/reference/plot_coef.md),
+[`plot_rope`](https://because-pkg.github.io/reference/plot_rope.md), and
+[`plot_dag`](https://because-pkg.github.io/reference/plot_dag.md).
 
 ## Details
 

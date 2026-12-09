@@ -41,8 +41,7 @@ original DAG.
 ### The `latent` Argument
 
 Declare latent variables by passing their names to the `latent` argument
-of
-[`because()`](https://because-pkg.github.io/because/reference/because.md).
+of [`because()`](https://because-pkg.github.io/reference/because.md).
 The model must still include **equations for the latent variable** (so
 its effects on observed variables are estimated), but the latent
 variable itself will not be present in the data. `because` will treat it

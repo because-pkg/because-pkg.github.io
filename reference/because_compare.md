@@ -23,8 +23,8 @@ because_compare(
 
   For comparing fitted models: individual fitted model objects of class
   `"because"`. For running models: additional arguments passed to
-  [`because`](https://because-pkg.github.io/because/reference/because.md)
-  (e.g., `n.iter`).
+  [`because`](https://because-pkg.github.io/reference/because.md) (e.g.,
+  `n.iter`).
 
 - model_specs:
 

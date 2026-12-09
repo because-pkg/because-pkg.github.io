@@ -49,7 +49,7 @@ Groothuis-Oudshoorn, 2011):
 
 This vignette demonstrates how to use `because`’s built-in imputation
 and the
-[`extract_imputed()`](https://because-pkg.github.io/because/reference/extract_imputed.md)
+[`extract_imputed()`](https://because-pkg.github.io/reference/extract_imputed.md)
 function to recover the posterior distribution of imputed values.
 
 ------------------------------------------------------------------------
@@ -69,7 +69,7 @@ With `because`, `IsMature` is a **deterministic node** defined by `Age`.
 The model always calculates `IsMature` as a function of the imputed
 `Age` in every MCMC step, guaranteeing logical coherence throughout the
 posterior. See the [Deterministic Nodes
-vignette](https://because-pkg.github.io/because/articles/06_deterministic_nodes.md)
+vignette](https://because-pkg.github.io/articles/06_deterministic_nodes.md)
 for details.
 
 ------------------------------------------------------------------------
@@ -145,7 +145,7 @@ summary(fit_imp)
 > distributions of imputed values. With the default
 > `monitor = "interpretable"`, only regression coefficients and variance
 > components are saved, and
-> [`extract_imputed()`](https://because-pkg.github.io/because/reference/extract_imputed.md)
+> [`extract_imputed()`](https://because-pkg.github.io/reference/extract_imputed.md)
 > will find no imputed nodes.
 
 #### Extract Imputed Values
@@ -249,7 +249,7 @@ print(imputed2)
 As mentioned in the introduction, Bayesian imputation preserves
 deterministic constraints. Here we demonstrate this with the marmot
 example from the [Deterministic Nodes
-vignette](https://because-pkg.github.io/because/articles/06_deterministic_nodes.md):
+vignette](https://because-pkg.github.io/articles/06_deterministic_nodes.md):
 
 ``` r
 
@@ -330,7 +330,7 @@ power and allows sensitivity analyses.
 | Response variable has NAs | Same — NAs in any column are handled automatically. |
 | Missingness is MCAR or MAR | Bayesian joint imputation provides valid, efficient inference. |
 | Missingness is informative (MNAR) | Consider adding covariates that predict missingness to the model; conduct sensitivity analyses. No standard method fully removes MNAR bias. |
-| Deterministic relationships among variables | Use [Deterministic Nodes](https://because-pkg.github.io/because/articles/06_deterministic_nodes.md); constraints are preserved during imputation. |
+| Deterministic relationships among variables | Use [Deterministic Nodes](https://because-pkg.github.io/articles/06_deterministic_nodes.md); constraints are preserved during imputation. |
 | Very high missingness (\>50%) in a key predictor | Inspect model fit carefully; imputation becomes unreliable without sufficient observed anchor points. |
 
 ### References

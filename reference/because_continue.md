@@ -31,9 +31,9 @@ because_continue(
 
   Integer. Number of *additional* post-warmup iterations to draw per
   chain, in the same units as the `n.iter` argument of
-  [`because()`](https://because-pkg.github.io/because/reference/because.md).
-  The number of stored samples added per chain is `n.iter %/% thin`,
-  where `thin` is inherited from the original run.
+  [`because()`](https://because-pkg.github.io/reference/because.md). The
+  number of stored samples added per chain is `n.iter %/% thin`, where
+  `thin` is inherited from the original run.
 
 - combine:
 
@@ -45,10 +45,10 @@ because_continue(
 
   Logical or `NULL` (default). `NULL` reuses the same setting as the
   original
-  [`because()`](https://because-pkg.github.io/because/reference/because.md)
-  call (stored in `object$parallel`). Set explicitly to `TRUE` or
-  `FALSE` to override. Only relevant for JAGS rebuild paths; ignored for
-  Nimble (see Details).
+  [`because()`](https://because-pkg.github.io/reference/because.md) call
+  (stored in `object$parallel`). Set explicitly to `TRUE` or `FALSE` to
+  override. Only relevant for JAGS rebuild paths; ignored for Nimble
+  (see Details).
 
 - n.cores:
 
@@ -88,7 +88,7 @@ discarding the existing samples or redoing burn-in.
 | **Engine** | **When it works** | **What happens** |
 | `jags` | Always (see strategies below) | No or minimal burn-in |
 | `nimble` | Same R session + `parallel = FALSE` only | `run(reset=FALSE)`, no recompilation |
-| `numpyro` | Not supported | Re-run [`because()`](https://because-pkg.github.io/because/reference/because.md) with larger `n.iter` |
+| `numpyro` | Not supported | Re-run [`because()`](https://because-pkg.github.io/reference/because.md) with larger `n.iter` |
 
 **JAGS — sampling strategies (tried in order)**
 
@@ -132,15 +132,15 @@ Nimble continuation is **not available** when:
   cannot be saved to disk.
 
 In those cases, re-run
-[`because()`](https://because-pkg.github.io/because/reference/because.md)
-with a larger `n.iter`.
+[`because()`](https://because-pkg.github.io/reference/because.md) with a
+larger `n.iter`.
 
 **NumPyro**
 
 NumPyro uses HMC/NUTS, which converges so efficiently that extending an
 existing run is rarely necessary. Re-run
-[`because()`](https://because-pkg.github.io/because/reference/because.md)
-with a larger `n.iter` if more samples are needed.
+[`because()`](https://because-pkg.github.io/reference/because.md) with a
+larger `n.iter` if more samples are needed.
 
 ## Examples
 

@@ -7,7 +7,7 @@ Does X affect Y directly, or does it work through a mediator M?
 
 The `because` package provides a fully automated Bayesian mediation
 analysis tool,
-[`because_mediation()`](https://because-pkg.github.io/because/reference/because_mediation.md),
+[`because_mediation()`](https://because-pkg.github.io/reference/because_mediation.md),
 which decomposes the Total Effect of an exposure on an outcome into: 1.
 **Direct Effect**: The effect of X \to Y not mediated by other variables
 in the graph. 2. **Indirect Effect(s)**: The effect propagated through
@@ -188,7 +188,7 @@ identity-link) models** (MacKinnon, 2008; Pearl, 2001).
 > counterfactual-based causal mediation methods that operate on the
 > response scale, such as those described in VanderWeele (2015) and Imai
 > et al. (2010). When working with non-linear outcomes, treat the
-> [`because_mediation()`](https://because-pkg.github.io/because/reference/because_mediation.md)
+> [`because_mediation()`](https://because-pkg.github.io/reference/because_mediation.md)
 > results as approximate and interpret them cautiously.
 
 ### References

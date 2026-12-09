@@ -62,7 +62,7 @@ pp_check(
 
   Formula or `NA`; determines which random effects to include in the
   posterior predictions. See
-  [`posterior_predict`](https://because-pkg.github.io/because/reference/posterior_predict.md)
+  [`posterior_predict`](https://because-pkg.github.io/reference/posterior_predict.md)
   for details.
 
 - conditional:

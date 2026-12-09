@@ -4,8 +4,8 @@ Applies robust sampler assignments to a NIMBLE MCMC configuration
 object. Exported as a standalone function so that parallel worker nodes
 — which load the package fresh — always use the current installed
 version of this logic, regardless of which version of
-[`because()`](https://because-pkg.github.io/because/reference/because.md)
-was originally called.
+[`because()`](https://because-pkg.github.io/reference/because.md) was
+originally called.
 
 ## Usage
 
@@ -27,7 +27,7 @@ nimble_harden_samplers(
 - family:
 
   Named character vector of response families (same as
-  [`because()`](https://because-pkg.github.io/because/reference/because.md)).
+  [`because()`](https://because-pkg.github.io/reference/because.md)).
 
 - nimble_samplers:
 

@@ -22,7 +22,7 @@ jags_family_likelihood(
 - family:
 
   A family object (created by
-  [`get_family_object`](https://because-pkg.github.io/because/reference/get_family_object.md)
+  [`get_family_object`](https://because-pkg.github.io/reference/get_family_object.md)
   or custom constructor)
 
 - response:

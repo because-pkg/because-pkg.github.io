@@ -82,10 +82,12 @@ because(
 
 - engine:
 
-  Bayesian backend: `"jags"` (default), `"nimble"`, or `"numpyro"`.
-  Note: For Gaussian models, the framework now uses a robust,
-  scale-invariant `Uniform(0, 100)` prior on the standard deviation
-  across all engines, replacing legacy precision priors.
+  Bayesian backend: `"jags"` (default), `"nimble"`, or `"numpyro"`. The
+  default priors differ between engines: for example, the residual SD of
+  a Gaussian response has a `Uniform(0, 100)` prior with JAGS and NIMBLE
+  and a `HalfNormal(2)` prior with NumPyro. See
+  [`vignette("07_custom_priors", package = "because")`](https://because-pkg.github.io/articles/07_custom_priors.md)
+  for all defaults.
 
 - monitor:
 
@@ -197,8 +199,10 @@ because(
 
 - prior_scale_fixed:
 
-  Numeric; scale parameter for Cauchy priors on fixed effects. Defaults
-  to `sqrt(2)/2`.
+  Numeric; NumPyro engine only. Standard deviation of the normal priors
+  on intercepts and slopes. If `NULL` (default), 2.5 for Gaussian and
+  negative binomial responses and 1 for other families. Ignored by JAGS
+  and NIMBLE, whose defaults can be changed with `priors`.
 
 - parallel:
 

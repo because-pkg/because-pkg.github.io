@@ -12,21 +12,21 @@ autocorrelation, genetic relatedness etc.).
 **because** main features:
 
 - [Causal Inference with
-  d-Separation](https://because-pkg.github.io/because/articles/02_dseparation.md):
+  d-Separation](https://because-pkg.github.io/articles/02_dseparation.md):
   Testing conditional independencies implied by your causal model.
 - [Model Diagnostics and
-  Comparison](https://because-pkg.github.io/because/articles/03_model_diagnostics_comparison.md):
+  Comparison](https://because-pkg.github.io/articles/03_model_diagnostics_comparison.md):
   Checking convergence, posterior predictive checks, comparing models
   with WAIC and LOO-CV.
 - [Counterfactual Simulations with the do()
-  Operator](https://because-pkg.github.io/because/articles/13_counterfactual_simulations.md):
+  Operator](https://because-pkg.github.io/articles/13_counterfactual_simulations.md):
   Simulating causal interventions and policy impacts using Pearl’s
   do-calculus.
 - [Mediation
-  Analysis](https://because-pkg.github.io/because/articles/04_mediation.md):
+  Analysis](https://because-pkg.github.io/articles/04_mediation.md):
   Decomposing effects into direct and indirect components.
 - [Non-Gaussian Distribution
-  Families](https://because-pkg.github.io/because/articles/05_non_gaussian_families.md):
+  Families](https://because-pkg.github.io/articles/05_non_gaussian_families.md):
   Modeling non-Gaussian data.
   - Gaussian (continuous data)
   - Binomial (binary/proportion data)
@@ -36,28 +36,28 @@ autocorrelation, genetic relatedness etc.).
   - Negative Binomial (overdispersed count data)
   - Zero-inflated Poisson (ZIP) and Negative Binomial (ZINB)
 - [Deterministic
-  Nodes](https://because-pkg.github.io/because/articles/06_deterministic_nodes.md):
+  Nodes](https://because-pkg.github.io/articles/06_deterministic_nodes.md):
   Interactions, thresholds and mathematical transformations.
 - [Custom Priors and Mechanistic
-  Constraints](https://because-pkg.github.io/because/articles/07_custom_priors.md):
+  Constraints](https://because-pkg.github.io/articles/07_custom_priors.md):
   Incorporating prior knowledge and mechanistic constraints.
 - [Bayesian Missing Data
-  Imputation](https://because-pkg.github.io/because/articles/09_missing_data.md):
+  Imputation](https://because-pkg.github.io/articles/09_missing_data.md):
   Handling missing data through simultaneous Bayesian imputation within
   the SEM.
 - [Latent Variables and the MAG
-  Approach](https://because-pkg.github.io/because/articles/11_latent_variables_mag.md):
+  Approach](https://because-pkg.github.io/articles/11_latent_variables_mag.md):
   Causal inference in the presence of latent variables using the MAG
   approach by Shipley & Douda (2021).
 - [Creating Custom Distribution
-  Families](https://because-pkg.github.io/because/articles/12_custom_families.md):
+  Families](https://because-pkg.github.io/articles/12_custom_families.md):
   Extending `because` with user-defined JAGS distributions.
 - *Advanced Model Specifications:* [random
-  effects](https://because-pkg.github.io/because/articles/08_multiscale_models.md)
+  effects](https://because-pkg.github.io/articles/08_multiscale_models.md)
   (lme4-style `(1|group)` notation, mixed models, nested designs),
   polynomial terms, categorical predictors, measurement error.
 - *[Multiscale & Hierarchical
-  Data](https://because-pkg.github.io/because/articles/08_multiscale_models.md):*
+  Data](https://because-pkg.github.io/articles/08_multiscale_models.md):*
   Data at different resolutions (e.g. climate and physiology) with
   correct degrees of freedom in d-separation tests.
 - *Phylogenetic Path Analysis*: Using the Phylogenetic Bayesian
@@ -76,15 +76,15 @@ library(because)
 #### Your First Model
 
 The main function in because is
-[`because()`](https://because-pkg.github.io/because/reference/because.md),
-which compiles and fits your specified Structural Equation Model in
-JAGS. The function is very rich with functionalities allowing to model
-complex models with different error structures and hierarchically
-structured data. However, here, to show the basic workflow, we will use
-because() to fit a simple linear model involving only two variables.
-Having only two variables this is not a typical SEM being equivalent to
-a simple linear regression which can not be used to infer causality, but
-it serves to illustrate the basic usage of the package.
+[`because()`](https://because-pkg.github.io/reference/because.md), which
+compiles and fits your specified Structural Equation Model in JAGS. The
+function is very rich with functionalities allowing to model complex
+models with different error structures and hierarchically structured
+data. However, here, to show the basic workflow, we will use because()
+to fit a simple linear model involving only two variables. Having only
+two variables this is not a typical SEM being equivalent to a simple
+linear regression which can not be used to infer causality, but it
+serves to illustrate the basic usage of the package.
 
 Let’s start simulating two variables X and Y where Y is correlated to X:
 
@@ -112,7 +112,7 @@ summary(lm(Y ~ X, data = sim.dat))
 Now we can fit the same model using because. We need to specify the
 structural equations (in this case only one) using R’s formula syntax
 and then call
-[`because()`](https://because-pkg.github.io/because/reference/because.md)
+[`because()`](https://because-pkg.github.io/reference/because.md)
 passing the equation and the data frame:
 
 ``` r
@@ -147,10 +147,10 @@ plot(fit$samples)
 analyze and plot the MCMC samples.
 
 You can see how
-[`because()`](https://because-pkg.github.io/because/reference/because.md)
+[`because()`](https://because-pkg.github.io/reference/because.md)
 translates your model into JAGS syntax calling `fit$model` or, before
 fitting it, using
-[`because_model()`](https://because-pkg.github.io/because/reference/because_model.md):
+[`because_model()`](https://because-pkg.github.io/reference/because_model.md):
 
 ``` r
 
@@ -175,7 +175,7 @@ model hold in the data (Shipley, 2016). If they do not, this suggests
 that your model may be misspecified and that you may need to add or
 remove paths. More details on d-separation tests, how to interpret them
 and a full tutorial can be found in the [Causal inference with
-d-separation](https://because-pkg.github.io/because/articles/02_dseparation.md)
+d-separation](https://because-pkg.github.io/articles/02_dseparation.md)
 vignette.
 
 ### References

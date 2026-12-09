@@ -5,7 +5,7 @@ Supports multiscale (hierarchical) data, custom covariance structures
 global fit testing."><meta property="og:description" content="Fits a Bayesian Structural Equation Model (SEM) using JAGS, NIMBLE, or NumPyro.
 Supports multiscale (hierarchical) data, custom covariance structures
 (phylogenetic, spatial, etc.), missing data imputation, and d-separation
-global fit testing."><meta property="og:image" content="https://because-pkg.github.io/because/logo.png"></head><body>
+global fit testing."><meta property="og:image" content="https://because-pkg.github.io/logo.png"></head><body>
     <a href="#main" class="visually-hidden-focusable">Skip to contents</a>
 
 
@@ -123,8 +123,10 @@ for modeling correlated residuals.</p></dd>
 
 <dt id="arg-engine">engine<a class="anchor" aria-label="anchor" href="#arg-engine"></a></dt>
 <dd><p>Bayesian backend: <code>"jags"</code> (default), <code>"nimble"</code>, or <code>"numpyro"</code>.
-Note: For Gaussian models, the framework now uses a robust, scale-invariant <code>Uniform(0, 100)</code>
-prior on the standard deviation across all engines, replacing legacy precision priors.</p></dd>
+The default priors differ between engines: for example, the residual SD of a
+Gaussian response has a <code>Uniform(0, 100)</code> prior with JAGS and NIMBLE and a
+<code>HalfNormal(2)</code> prior with NumPyro. See
+<code><a href="../articles/07_custom_priors.html">vignette("07_custom_priors", package = "because")</a></code> for all defaults.</p></dd>
 
 
 <dt id="arg-monitor">monitor<a class="anchor" aria-label="anchor" href="#arg-monitor"></a></dt>
@@ -225,7 +227,10 @@ power. Set to <code>Inf</code> to disable subsampling.</p></dd>
 
 
 <dt id="arg-prior-scale-fixed">prior_scale_fixed<a class="anchor" aria-label="anchor" href="#arg-prior-scale-fixed"></a></dt>
-<dd><p>Numeric; scale parameter for Cauchy priors on fixed effects. Defaults to <code>sqrt(2)/2</code>.</p></dd>
+<dd><p>Numeric; NumPyro engine only. Standard deviation of
+the normal priors on intercepts and slopes. If <code>NULL</code> (default), 2.5 for
+Gaussian and negative binomial responses and 1 for other families. Ignored
+by JAGS and NIMBLE, whose defaults can be changed with <code>priors</code>.</p></dd>
 
 
 <dt id="arg-parallel">parallel<a class="anchor" aria-label="anchor" href="#arg-parallel"></a></dt>

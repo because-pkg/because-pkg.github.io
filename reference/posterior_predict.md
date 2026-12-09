@@ -4,7 +4,7 @@ Generic function for generating posterior predictive draws from a fitted
 model. For `because` model objects, see `posterior_predict.because`,
 which returns an `[ndraws x N_obs]` matrix of simulated response values.
 These draws are the basis for
-[`pp_check`](https://because-pkg.github.io/because/reference/pp_check.md).
+[`pp_check`](https://because-pkg.github.io/reference/pp_check.md).
 
 This function generates simulated data (\\y\_{rep}\\) from the posterior
 distribution of a fitted `because` model. These draws are used for
@@ -45,7 +45,20 @@ posterior_predict(
 
 - newdata:
 
-  Optional new data frame for prediction. Currently ignored.
+  Optional data frame of new observations to predict. It needs the
+  columns the response's predictors are built from (the original
+  variables: dummy columns, interactions and powers such as `I(x^2)` are
+  rebuilt from them); the response column is not needed. Categorical
+  variables must use levels present in the fitted data. One prediction
+  is returned per row. A missing predictor is an error: values are never
+  taken from the fitted data. For random effects whose group effects
+  were monitored (e.g. `u_Y_G`), rows are matched to their group by the
+  grouping column; a group not in the fitted data, or a missing grouping
+  column, gets a new group effect drawn from the fitted group
+  distribution. Otherwise the group variance is added to the predictive
+  spread. A list of data frames (hierarchical data) uses the fitted data
+  for anything it lacks. If `NULL` (default), predictions are for the
+  fitted data.
 
 - ndraws:
 

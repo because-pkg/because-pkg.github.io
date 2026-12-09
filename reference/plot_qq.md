@@ -87,9 +87,9 @@ Sinica*, 733-760.
 
 ## See also
 
-[`check_normality`](https://because-pkg.github.io/because/reference/check_normality.md),
-[`check_model`](https://because-pkg.github.io/because/reference/check_model.md),
-[`residuals.because`](https://because-pkg.github.io/because/reference/residuals.because.md)
+[`check_normality`](https://because-pkg.github.io/reference/check_normality.md),
+[`check_model`](https://because-pkg.github.io/reference/check_model.md),
+[`residuals.because`](https://because-pkg.github.io/reference/residuals.because.md)
 
 ## Examples
 

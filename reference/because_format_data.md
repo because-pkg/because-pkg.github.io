@@ -4,9 +4,9 @@ Converts data from long format (multiple rows per unit/group, such as
 repeated measurements per individual, site survey visits, or
 within-species replicates) to the named list format (unit-level vectors
 and replicate matrices) used by
-[`because`](https://because-pkg.github.io/because/reference/because.md)
-for error-in-variables (`variability = "reps"`), detection/occupancy
-models, and structured covariance models.
+[`because`](https://because-pkg.github.io/reference/because.md) for
+error-in-variables (`variability = "reps"`), detection/occupancy models,
+and structured covariance models.
 
 ## Usage
 

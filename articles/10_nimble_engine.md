@@ -32,8 +32,7 @@ please visit the [NIMBLE Download Page](https://r-nimble.org/download).
 ## Getting Started with NIMBLE
 
 To use the NIMBLE engine, you simply need to set the `engine` argument
-in the
-[`because()`](https://because-pkg.github.io/because/reference/because.md)
+in the [`because()`](https://because-pkg.github.io/reference/because.md)
 function:
 
 ``` r

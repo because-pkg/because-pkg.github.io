@@ -192,7 +192,7 @@ storks <- scale(storks[2:5])
 ```
 
 Now we can fit the model with
-[`because()`](https://because-pkg.github.io/because/reference/because.md),
+[`because()`](https://because-pkg.github.io/reference/because.md),
 enabling d-separation tests with the `dsep = TRUE` argument:
 
 ``` r

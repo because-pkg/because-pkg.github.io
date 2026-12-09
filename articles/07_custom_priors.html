@@ -99,7 +99,7 @@ your own mechanistic constraints.</p>
 Rate</strong> in <strong>grams per day (g/day)</strong> for hypothetical
 juvenile birds responding to ambient temperature.</p>
 <div class="sourceCode" id="cb1"><pre class="downlit sourceCode r">
-<code class="sourceCode R"><span><span class="kw"><a href="https://rdrr.io/r/base/library.html" class="external-link">library</a></span><span class="op">(</span><span class="va"><a href="https://because-pkg.github.io/because">because</a></span><span class="op">)</span></span>
+<code class="sourceCode R"><span><span class="kw"><a href="https://rdrr.io/r/base/library.html" class="external-link">library</a></span><span class="op">(</span><span class="va"><a href="https://because-pkg.github.io/">because</a></span><span class="op">)</span></span>
 <span></span>
 <span><span class="fu"><a href="https://rdrr.io/r/base/Random.html" class="external-link">set.seed</a></span><span class="op">(</span><span class="fl">42</span><span class="op">)</span></span>
 <span><span class="va">N</span> <span class="op">&lt;-</span> <span class="fl">30</span></span>
@@ -122,9 +122,12 @@ juvenile birds responding to ambient temperature.</p>
 </h3>
 <p>Let’s fit a standard model first. By default, <code>because</code>
 assigns <strong>weakly informative</strong> Gaussian priors
-(<code>dnorm(0, 0.01)</code>) to intercepts (<code>alpha</code>) and
-slopes (<code>beta</code>). This corresponds to a Standard Deviation of
-10. These anchors are broad enough to be uninformative for scientific
+(<code>dnorm(0, 0.01)</code>) to the intercepts (<code>alpha</code>) and
+slopes (<code>beta</code>) of Gaussian responses. This corresponds to a
+Standard Deviation of 10. Responses with a link function (Poisson,
+binomial, negative binomial, ordinal, …) get <code>dnorm(0, 1)</code>
+(SD = 1) instead, because their coefficients are on the log or logit
+scale. These anchors are broad enough to be uninformative for scientific
 data while preventing the numerical instability and convergence failure
 (<span class="math inline">Rhat &gt; 1.1</span>) often seen with
 extremely “flat” priors in complex hierarchical models.</p>
@@ -301,16 +304,16 @@ the <em>response</em> variable (which includes both Process Error and
 unrecognised Observation Error).</p>
 </blockquote>
 <blockquote>
-<p>[!TIP] <strong>Why <code>sigma_e</code> and not
-<code>tau_e</code>?</strong> Since version <code>&gt;= 0.5</code>,
-<code>because</code> priors Gaussian residual error on the
-<strong>standard deviation</strong> scale
-(<code>sigma_e ~ dunif(0, 100)</code>). This is scale-invariant: it
-works correctly whether your response variable is in grams or tonnes.
-The precision <code>tau_e</code> is derived deterministically as
-<code>tau_e &lt;- 1 / (sigma_e * sigma_e)</code> and <strong>cannot be
-given a prior directly</strong> — use <code>sigma_e_*</code> as the
-override key.</p>
+<p>[!TIP] <strong>Which name to use?</strong> <code>because</code> puts
+the prior for Gaussian residual error on the <strong>standard
+deviation</strong> scale:
+<code>sigma_{Response}_res ~ dunif(0, 100)</code>, and derives the
+precision as
+<code>tau_res_{Response} &lt;- 1 / (sigma_{Response}_res * sigma_{Response}_res)</code>.
+To change it, give a prior for <code>sigma_{Response}_res</code> (the
+name you see in <code><a href="https://rdrr.io/r/base/summary.html" class="external-link">summary()</a></code>); <code>sigma_e_{Response}</code>
+is accepted as a shorter alias and is used in the example below. Both
+keep the standard-deviation scale.</p>
 </blockquote>
 <p>For example, if field protocol experience tells you that measurement
 noise in growth measurements is typically 1–3 g/day, you can constrain
@@ -353,12 +356,13 @@ the prior on <code>sigma_e</code> accordingly:</p>
 <span>    parameter <span class="op">=</span> <span class="st">"sigma"</span></span>
 <span><span class="op">)</span></span></code></pre></div>
 <blockquote>
-<p>[!NOTE] <strong>Legacy <code>tau_e_*</code> overrides</strong>: If
-you previously used
-<code>priors = list(tau_e_Response = "dgamma(...)")</code>, this still
-works — <code>because</code> checks for a <code>tau_e_*</code> entry in
-<code>priors</code> first and uses it verbatim, bypassing the sigma
-parameterisation entirely. This ensures backward compatibility.</p>
+<p>[!NOTE] <strong>Priors on the precision</strong>: a prior given for
+the precision itself,
+e.g. <code>priors = list(tau_res_Growth_g_day = "dgamma(1, 1)")</code>,
+is used verbatim instead of the standard-deviation prior. The older name
+<code>tau_e_{Response}</code> is <strong>not</strong> recognised: a
+prior given under that name is ignored, so use
+<code>tau_res_{Response}</code>.</p>
 </blockquote>
 </div>
 <div class="section level2">
@@ -367,7 +371,14 @@ parameterisation entirely. This ensures backward compatibility.</p>
 <p>It is important to know what you are overriding. <code>because</code>
 aims to use <strong>weakly informative</strong> defaults that provide
 minimal regularization while allowing the data to dominate the
-posterior.</p>
+posterior. The defaults differ between engines: custom priors (this
+vignette) work with JAGS and NIMBLE only, and NumPyro uses its own
+defaults, listed in the last column for comparison. With NumPyro,
+<code>prior_scale_fixed</code> sets the SD of the intercept and slope
+priors; it has no effect with JAGS or NIMBLE.</p>
+<p>JAGS and NIMBLE write normal priors as
+<code>dnorm(mean, precision)</code>; the NumPyro column uses
+<code>Normal(mean, SD)</code>.</p>
 <table class="table">
 <colgroup>
 <col width="25%">
@@ -376,69 +387,113 @@ posterior.</p>
 <col width="25%">
 </colgroup>
 <thead><tr class="header">
-<th align="left">Parameter Type</th>
-<th align="left">Parameter Name</th>
-<th align="left">Default Prior</th>
-<th align="left">Description</th>
+<th align="left">Parameter</th>
+<th align="left">Name in the model</th>
+<th align="left">JAGS / NIMBLE default</th>
+<th align="left">NumPyro default</th>
 </tr></thead>
 <tbody>
 <tr class="odd">
-<td align="left"><strong>Intercepts</strong></td>
-<td align="left"><code>alpha_*</code></td>
-<td align="left"><code>dnorm(0, 0.01)</code></td>
-<td align="left">Weakly Informative SD = 10</td>
+<td align="left">Intercept, Gaussian response</td>
+<td align="left"><code>alpha_{Response}</code></td>
+<td align="left">
+<code>dnorm(0, 0.01)</code> (SD = 10)</td>
+<td align="left"><code>Normal(0, 2.5)</code></td>
 </tr>
 <tr class="even">
-<td align="left"><strong>Coefficients</strong></td>
-<td align="left"><code>beta_*</code></td>
-<td align="left"><code>dnorm(0, 0.01)</code></td>
-<td align="left">Weakly Informative SD = 10</td>
+<td align="left">Intercept, other families</td>
+<td align="left"><code>alpha_{Response}</code></td>
+<td align="left">
+<code>dnorm(0, 1)</code> (SD = 1)</td>
+<td align="left">
+<code>Normal(0, 1)</code>; negative binomial
+<code>Normal(0, 2.5)</code>
+</td>
 </tr>
 <tr class="odd">
-<td align="left"><strong>Residual SD (Gaussian)</strong></td>
-<td align="left"><code>sigma_e_*</code></td>
+<td align="left">Slope, Gaussian response</td>
+<td align="left"><code>beta_{Response}_{Predictor}</code></td>
+<td align="left">
+<code>dnorm(0, 0.01)</code> (SD = 10)</td>
+<td align="left"><code>Normal(0, 2.5)</code></td>
+</tr>
+<tr class="even">
+<td align="left">Slope, other families</td>
+<td align="left"><code>beta_{Response}_{Predictor}</code></td>
+<td align="left">
+<code>dnorm(0, 1)</code> (SD = 1)</td>
+<td align="left">
+<code>Normal(0, 1)</code>; negative binomial
+<code>Normal(0, 2.5)</code>
+</td>
+</tr>
+<tr class="odd">
+<td align="left">Residual SD, Gaussian</td>
+<td align="left"><code>sigma_{Response}_res</code></td>
 <td align="left"><code>dunif(0, 100)</code></td>
-<td align="left">Half-uniform on σ; scale-invariant, robust to raw or
-standardised data. Override with <code>sigma_e_*</code> in
-<code>priors</code>.</td>
+<td align="left">
+<code>HalfNormal(2)</code>; with random effects or a
+structure, the total SD is <code>HalfNormal(2)</code> and is split
+between components by a <code>Beta(2, 2)</code> (two components) or
+<code>Dirichlet(2, ...)</code> proportion</td>
 </tr>
 <tr class="even">
-<td align="left"><strong>Residual Precision (Gaussian)</strong></td>
-<td align="left"><code>tau_e_*</code></td>
-<td align="left"><em>derived</em></td>
-<td align="left">Set deterministically as
-<code>1/(sigma_e * sigma_e)</code>. Not assigned a prior directly.</td>
+<td align="left">Residual precision, Gaussian</td>
+<td align="left"><code>tau_res_{Response}</code></td>
+<td align="left">derived: <code>1 / sigma^2</code>
+</td>
+<td align="left">not used</td>
 </tr>
 <tr class="odd">
-<td align="left"><strong>Precision (other families)</strong></td>
-<td align="left"><code>tau_*</code></td>
+<td align="left">Random-effect / structure precision, Gaussian</td>
+<td align="left"><code>tau_u_{Response}_{Group}</code></td>
 <td align="left"><code>dgamma(1, 1)</code></td>
-<td align="left">Gamma(1,1) for non-Gaussian precision components
-(random effects).</td>
+<td align="left">share of the total SD (row above)</td>
 </tr>
 <tr class="even">
-<td align="left"><strong>Phylo Signal</strong></td>
-<td align="left"><code>lambda_*</code></td>
+<td align="left">Random-effect / structure precision, other
+families</td>
+<td align="left"><code>tau_u_{Response}_{Group}</code></td>
+<td align="left"><code>dgamma(10, 10)</code></td>
+<td align="left">SD: <code>HalfNormal(1)</code> for Poisson, binomial
+and negative binomial; <code>HalfNormal(2)</code> otherwise</td>
+</tr>
+<tr class="odd">
+<td align="left">Random-effect / structure SD</td>
+<td align="left"><code>sigma_{Response}_{Group}</code></td>
+<td align="left">derived: <code>1 / sqrt(tau_u)</code>
+</td>
+<td align="left">sampled (see above)</td>
+</tr>
+<tr class="even">
+<td align="left">Phylogenetic signal</td>
+<td align="left">
+<code>lambda...</code> (e.g. <code>lambdaY</code>,
+<code>lambda_Y_phylo</code>)</td>
+<td align="left">derived: share of variance from the structure</td>
+<td align="left">derived from the variance proportion</td>
+</tr>
+<tr class="odd">
+<td align="left">Zero-inflation probability</td>
+<td align="left"><code>psi_{Response}</code></td>
 <td align="left"><code>dunif(0, 1)</code></td>
-<td align="left">Uniform on [0,1]</td>
-</tr>
-<tr class="odd">
-<td align="left"><strong>Zero-Inflation</strong></td>
-<td align="left"><code>psi_*</code></td>
-<td align="left"><code>dbeta(1, 1)</code></td>
-<td align="left">Beta(1,1) (Uniform on [0,1])</td>
+<td align="left">logit scale: <code>Normal(0, 2)</code>
+</td>
 </tr>
 <tr class="even">
-<td align="left"><strong>Ordinal Cutpoints</strong></td>
-<td align="left"><code>cutpoint_*</code></td>
-<td align="left"><code>dnorm(0, 0.01)</code></td>
-<td align="left">SD = 10</td>
+<td align="left">Ordinal cutpoints</td>
+<td align="left"><code>cutpoint_raw_{Response}</code></td>
+<td align="left">
+<code>dnorm(0, 0.1)</code> (SD = 3.2); later cutpoints
+add <code><a href="https://rdrr.io/r/base/Log.html" class="external-link">exp()</a></code> of the next draw</td>
+<td align="left">first <code>Normal(0, 5)</code>, then
+<code>Exponential(1)</code> increments</td>
 </tr>
 <tr class="odd">
-<td align="left"><strong>NegBinomial Size</strong></td>
-<td align="left"><code>r_*</code></td>
-<td align="left"><code>dgamma(0.01, 0.01)</code></td>
-<td align="left">Wide Gamma for dispersion parameter</td>
+<td align="left">Negative binomial size</td>
+<td align="left"><code>r_{Response}</code></td>
+<td align="left"><code>dgamma(2, 0.1)</code></td>
+<td align="left"><code>Gamma(2, 0.1)</code></td>
 </tr>
 </tbody>
 </table>
@@ -449,6 +504,12 @@ precision <span class="math inline">0.01</span>, which corresponds to a
 variance of <span class="math inline">100</span> (SD = 10). This is
 uninformative for most standardized biological effects but remains
 numerically stable during adaptation.</p>
+</blockquote>
+<blockquote>
+<p><strong>Checking the defaults</strong>: the table describes the
+current defaults; the authoritative source is the model code itself.
+<code><a href="../reference/because_model.html">because_model()</a></code> returns it without running MCMC (see the
+end of this vignette).</p>
 </blockquote>
 </div>
 <div class="section level2">
@@ -464,16 +525,21 @@ parameter in the JAGS code.</p>
 <code>beta_{Response}_{Predictor}</code>: Regression
 coefficient</li>
 <li>
-<code>sigma_e_{Response}</code>: Residual standard deviation for
-Gaussian responses — <strong>use this key in <code>priors</code> to
-override the default <code>dunif(0, 100)</code></strong>
+<code>sigma_{Response}_res</code>: Residual standard deviation for
+Gaussian responses — <strong>use this key (or its alias
+<code>sigma_e_{Response}</code>) in <code>priors</code> to override the
+default <code>dunif(0, 100)</code></strong>
 </li>
 <li>
-<code>tau_e_{Response}</code>: Residual precision (derived from
-<code>sigma_e</code>; not directly set via priors — use
-<code>sigma_e_*</code> instead)</li>
+<code>tau_res_{Response}</code>: Residual precision (derived from
+the SD; a prior given under this name replaces the SD prior)</li>
 <li>
-<code>lambda_{Response}</code>: Phylogenetic signal (0–1)</li>
+<code>tau_u_{Response}_{Group}</code>: Precision of a random effect
+or covariance structure</li>
+<li>
+<code>lambda...</code> (e.g. <code>lambdaY</code>,
+<code>lambda_Y_phylo</code>): Phylogenetic signal (0–1), derived from
+the variance components</li>
 <li>
 <code>r_{Response}</code>: Negative Binomial size / dispersion
 parameter (defaults to weakly informative
@@ -482,18 +548,23 @@ parameter (defaults to weakly informative
 <code>psi_{Response}</code>: Zero-inflation probability (defaults to
 <code>dunif(0, 1)</code>)</li>
 </ul>
-<p>If you are unsure, run a quick model with
-<code>n.adapt=0, n.iter=0</code> (just compilation) and check the
-generated model code:</p>
+<p>If you are unsure, generate the model code without running any MCMC
+and look up the names:</p>
 <div class="sourceCode" id="cb7"><pre class="downlit sourceCode r">
-<code class="sourceCode R"><span><span class="va">fit_check</span> <span class="op">&lt;-</span> <span class="fu"><a href="../reference/because.html">because</a></span><span class="op">(</span></span>
+<code class="sourceCode R"><span><span class="va">model_check</span> <span class="op">&lt;-</span> <span class="fu"><a href="../reference/because_model.html">because_model</a></span><span class="op">(</span></span>
 <span>    equations <span class="op">=</span> <span class="fu"><a href="https://rdrr.io/r/base/list.html" class="external-link">list</a></span><span class="op">(</span><span class="va">Growth_g_day</span> <span class="op">~</span> <span class="va">Temp_Centered</span><span class="op">)</span>,</span>
-<span>    data <span class="op">=</span> <span class="va">df</span>,</span>
-<span>    n.iter <span class="op">=</span> <span class="fl">0</span>, quiet <span class="op">=</span> <span class="cn">TRUE</span></span>
+<span>    quiet <span class="op">=</span> <span class="cn">TRUE</span></span>
 <span><span class="op">)</span></span>
 <span></span>
-<span><span class="co"># Print the JAGS model</span></span>
-<span><span class="va">fit_check</span><span class="op">$</span><span class="va">model</span></span></code></pre></div>
+<span><span class="co"># Print the JAGS model code</span></span>
+<span><span class="fu"><a href="https://rdrr.io/r/base/cat.html" class="external-link">cat</a></span><span class="op">(</span><span class="va">model_check</span><span class="op">$</span><span class="va">model</span><span class="op">)</span></span></code></pre></div>
+<p>For a model you have already fitted, the same code is in
+<code>fit$model_code</code>.</p>
+<blockquote>
+<p><strong>Check the spelling</strong>: a prior whose name does not
+match a parameter in the model is ignored without a warning. Compare
+your names with the model code above.</p>
+</blockquote>
 </div>
 <div class="section level2">
 <h2 id="references">References<a class="anchor" aria-label="anchor" href="#references"></a>

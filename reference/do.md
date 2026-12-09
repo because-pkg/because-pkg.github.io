@@ -1,14 +1,18 @@
 # Causal Interventions for Structural Equation Models
 
-Evaluates counterfactuals using Pearl's do-operator. Supports atomic
-interventions (setting a variable to a fixed value), shift interventions
-(adding a constant to the natural value), and stochastic interventions
-(drawing from a distribution).
+Simulates the effect of interventions using Pearl's do-operator.
+Supports atomic interventions (setting a variable to a fixed value),
+shift interventions (adding a constant to the natural value), and
+stochastic interventions (drawing from a distribution).
+
+`because_do()` is the same function under a name that cannot clash with
+[`dplyr::do()`](https://dplyr.tidyverse.org/reference/do.html). `do()`
+works on `because` fits whichever of the two packages was attached last.
 
 This method implements Pearl's do-operator for Bayesian Structural
 Equation Models fitted with `because`. It topologically propagates
-interventions downstream through the causal graph to simulate
-counterfactual outcomes.
+interventions downstream through the causal graph to simulate outcomes
+under the intervention.
 
 ## Usage
 
@@ -58,7 +62,7 @@ summary(object, ...)
 
 ## Value
 
-Intervened data or counterfactual samples.
+Intervened data or simulated draws.
 
 An object of class `because_counterfactual` (a list) containing
 `[ndraws x N_obs]` matrices for each endogenous variable under the
@@ -66,6 +70,21 @@ intervention.
 
 A data.frame summarizing the expected value and credible intervals for
 each variable.
+
+## Interventions, not unit-level counterfactuals
+
+`do()` answers interventional questions: what the response would look
+like, on average and with its uncertainty, if a variable were set or
+shifted for the observations in the data. Exogenous variables (those
+without an equation) keep their observed values; every other variable
+that is not intervened on is drawn afresh from its posterior predictive
+distribution, including new residual noise. It does not hold each
+observation's own residuals fixed (Pearl's abduction step), so the
+result is not the counterfactual *for that particular observation*;
+per-observation values in the returned matrices should not be read that
+way. Averages and contrasts across observations (as reported by
+[`summary()`](https://rdrr.io/r/base/summary.html)) are the intended
+use. The class name `because_counterfactual` is kept for compatibility.
 
 ## Warning on Scaled Data
 

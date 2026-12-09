@@ -149,7 +149,7 @@ and drop variables if \text{VIF} \> 5. However, as **Richard McElreath
 because `Mass` causally affects `Brain`. **Dropping `Mass` to “fix”
 collinearity would open backdoor paths and introduce confounding bias!**
 
-[`check_collinearity()`](https://because-pkg.github.io/because/reference/check_collinearity.md)
+[`check_collinearity()`](https://because-pkg.github.io/reference/check_collinearity.md)
 evaluates collinearity through **Leamer’s Bayesian Variance Inflation
 Factor (BVIF)** and the **Posterior Parameter Correlation Matrix**
 \text{Cor}(\boldsymbol{\beta} \mid y):
@@ -206,7 +206,7 @@ plot(collin)
 
 To assess distributional assumptions without resorting to frequentist
 tests like Shapiro-Wilk,
-[`check_normality()`](https://because-pkg.github.io/because/reference/check_normality.md)
+[`check_normality()`](https://because-pkg.github.io/reference/check_normality.md)
 constructs **Empirical Simulation Envelopes** (Landwehr, Pregibon, &
 Shoemaker, 1984) and evaluates **realized discrepancies for skewness and
 kurtosis** (Gelman, Meng, & Stern, 1996).
@@ -250,7 +250,7 @@ well-supported.
 
 To evaluate whether residual variance is constant across the range of
 predictions (homoscedasticity),
-[`check_homoscedasticity()`](https://because-pkg.github.io/because/reference/check_homoscedasticity.md)
+[`check_homoscedasticity()`](https://because-pkg.github.io/reference/check_homoscedasticity.md)
 partitions fitted values into quantile bins and tracks the posterior
 distribution of residual standard deviation across iterations (Gelman &
 Hill, 2007).
@@ -303,7 +303,7 @@ When fitting models with phylogenetic or spatial structure, residual
 variation is partitioned into structural variance
 \sigma\_{\text{struct}}^2 and observation noise \sigma\_{\text{res}}^2.
 
-[`check_residual_structure()`](https://because-pkg.github.io/because/reference/check_residual_structure.md)
+[`check_residual_structure()`](https://because-pkg.github.io/reference/check_residual_structure.md)
 summarizes the posterior distribution of the **Variance Partition
 Coefficient (VPC / \lambda\_{\text{Bayes}})** (Hadfield, 2010):
 
@@ -444,7 +444,7 @@ across-chain \hat{R} can be misleading: chains sampling different
 candidate structures or backbones will naturally diverge if the
 underlying structures imply different parameter values.
 
-[`check_multicov()`](https://because-pkg.github.io/because/reference/check_multicov.md)
+[`check_multicov()`](https://because-pkg.github.io/reference/check_multicov.md)
 resolves this by computing: 1. **\hat{R}\_{\text{MCMC}}
 (Within-Structure Convergence)**: Convergence within each individual
 structure across its replicate chains (\max_k \hat{R}\_k). Values \<
@@ -478,7 +478,7 @@ competing hypotheses or backbones. - `"Check MCMC"`: Poor
 within-structure MCMC mixing requiring longer iterations.
 
 When plotted,
-[`check_multicov()`](https://because-pkg.github.io/because/reference/check_multicov.md)
+[`check_multicov()`](https://because-pkg.github.io/reference/check_multicov.md)
 displays a side-by-side 2-panel figure: - **Left Panel**: Forest plot of
 Gelman-Rubin \hat{R} with the classical 1.05 threshold line. - **Right
 Panel**: 100% stacked horizontal bar plot displaying the exact
@@ -491,7 +491,7 @@ row-for-row with the left panel.
 
 To inspect all diagnostic checks simultaneously for publication or
 routine model criticism, call
-[`check_model()`](https://because-pkg.github.io/because/reference/check_model.md):
+[`check_model()`](https://because-pkg.github.io/reference/check_model.md):
 
 ``` r
 
