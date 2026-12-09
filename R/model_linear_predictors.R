@@ -78,7 +78,7 @@ generate_linear_predictors <- function(ctx) {
       )
     }
 
-    if (dist == "gaussian" || !(dist %in% c("binomial", "multinomial", "ordinal", "poisson", "negbinomial", "zinb"))) {
+    if (dist == "gaussian" || !(dist %in% c("binomial", "multinomial", "ordinal", "poisson", "negbinomial", "zip", "zinb"))) {
       mu <- paste0("mu_", response, suffix)
       ctx$model_lines <- safe_add_lines(ctx$model_lines, paste0("    ", mu, "[i] <- ", linpred), ctx$declared_nodes)
     } else if (dist == "binomial") {
@@ -267,7 +267,7 @@ generate_linear_predictors <- function(ctx) {
       
       if (ctx$engine == "jags") {
         ctx$model_lines <- c(ctx$model_lines, paste0(
-          "    ", mu, "[i] <- exp(max(-20, min(10, ", linpred, err_term, ")))"
+          "    ", mu, "[i] <- exp(max(-20, min(20, ", linpred, err_term, ")))"
         ))
       } else {
         ctx$model_lines <- c(ctx$model_lines, paste0(
@@ -304,7 +304,7 @@ generate_linear_predictors <- function(ctx) {
       
       if (ctx$engine == "jags") {
         ctx$model_lines <- c(ctx$model_lines, paste0(
-          "    ", mu, "[i] <- exp(max(-20, min(10, ", linpred, err_term, ")))"
+          "    ", mu, "[i] <- exp(max(-20, min(20, ", linpred, err_term, ")))"
         ))
       } else {
         ctx$model_lines <- c(ctx$model_lines, paste0(
@@ -337,7 +337,7 @@ generate_linear_predictors <- function(ctx) {
       ctx$model_lines <- c(
         ctx$model_lines,
         paste0("    # ZIP log link for ", response),
-        paste0("    ", mu, "[i] <- exp(max(-20, min(10, ", linpred, " + ", err, "[i])))"),
+        paste0("    ", mu, "[i] <- exp(max(-20, min(20, ", linpred, " + ", err, "[i])))"),
         paste0("    lik_zero_", response, "[i] <- ", psi, " + (1-", psi, ") * exp(-", mu, "[i])"),
         paste0(
           "    lik_pos_", response, "[i] <- (1-", psi, ") * exp(",
@@ -375,7 +375,7 @@ generate_linear_predictors <- function(ctx) {
       ctx$model_lines <- c(
         ctx$model_lines,
         paste0("    # ZINB log link for ", response),
-        paste0("    ", mu, "[i] <- exp(max(-20, min(10, ", linpred, " + ", err, "[i])))"),
+        paste0("    ", mu, "[i] <- exp(max(-20, min(20, ", linpred, " + ", err, "[i])))"),
         paste0("    ", p, "[i] <- ", r, " / (", r, " + ", mu, "[i])")
       )
 
