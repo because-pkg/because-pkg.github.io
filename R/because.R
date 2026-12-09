@@ -79,7 +79,7 @@
 #' @param structure_levels Mapping of variables to covariance structure levels.
 #' @param aggregate_crossscale Optional. Set to `"all"` to aggregate all cross-scale d-sep tests (evaluating coarse-scale conditional independencies by aggregating fine-scale data via group means), or provide a numeric vector specifying specific test indices to aggregate. By default, paths between a fine-scale and coarse-scale variable are flattened with hierarchical random effects instead.
 #' @param ... Additional arguments passed to structure preparation methods (e.g., for `multiPhylo`
-#'   phylogenetic structures in `because.phybase`: `tree_method = "ensemble"` [default] or `"dcat"`,
+#'   phylogenetic structures in `because.phybase`: `tree_method = "ensemble"` (the default) or `"dcat"`,
 #'   where `n.chains` sets the number of independent MCMC chains run per tree).
 #'
 #' @section Checkpoints (NumPyro engine):
