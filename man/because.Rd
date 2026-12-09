@@ -189,19 +189,23 @@ global fit testing.
 }
 \section{Checkpoints (NumPyro engine)}{
 
-A checkpoint is a copy of the posterior draws saved to disk as soon as
-sampling finishes. If something fails afterwards (for example, running out
-of memory while large \code{multiPhylo} ensemble results are passed from Python
-to R), the draws can be loaded from the file instead of re-running the MCMC.
+A checkpoint is a copy of the posterior draws saved to disk partway through
+a fit. If something fails after the file is written (for example, running
+out of memory during WAIC, or while large \code{multiPhylo} ensemble results are
+passed from Python to R), the draws can be loaded from the file instead of
+re-running the MCMC. A checkpoint only helps with failures after its file is
+written: a failure during sampling still loses the run.
 
 Checkpoints are off by default. Turn them on with
 \code{options(because.checkpoint = TRUE)} before calling \code{because()} with
 \code{engine = "numpyro"}. Each fit then writes two files:
 \itemize{
-\item a \code{.npz} file written by \code{because_py} before the draws are passed to
-R. Load it in Python with \code{numpy.load()}.
+\item a \code{.npz} file, written by \code{because_py} right after sampling, before
+WAIC is calculated and before the draws are passed to R (\code{because_py}
+1.0.1 writes it after WAIC). Load it in Python with \code{numpy.load()}.
 \item an \code{.rds} file with the draws as an \code{mcmc.list}, written once they
-are in R. Load it with \code{\link[=readRDS]{readRDS()}}.
+are in R, before the summaries and convergence diagnostics are
+computed. Load it with \code{\link[=readRDS]{readRDS()}}.
 }
 Each fit writes to new files in a temporary folder, never to the working
 directory. Unless \code{quiet = TRUE}, a message gives each file's path. R deletes
