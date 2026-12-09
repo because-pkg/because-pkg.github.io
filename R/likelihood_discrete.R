@@ -235,6 +235,35 @@ jags_likelihood_extension <- function(ctx, response, suffix, loop_bound, dist, e
   res <- .append_structure_terms(ctx, response, suffix, loop_bound, total_u)
   ctx <- res$ctx; total_u <- res$total_u
 
+  # Families made with because_family() provide jags_family_likelihood():
+  # the likelihood goes inside the observation loop, its priors outside.
+  lik_fun <- utils::getS3method("jags_family_likelihood", class(fam_obj)[1], optional = TRUE)
+  if (!is.null(lik_fun)) {
+    res <- .append_random_terms(ctx, response, suffix, loop_bound, total_u)
+    ctx <- res$ctx; total_u <- res$total_u
+    lik <- lik_fun(fam_obj, response, suffix = suffix, offset = total_u, priors = ctx$priors)
+    log_lik_line <- NULL
+    if (identical(ctx$engine, "jags") && length(lik$likelihood_code) == 1) {
+      # Pointwise log-likelihood for WAIC/LOO: Y[i] ~ dfoo(args) gives
+      # logdensity.foo(Y[i], args). Not possible for truncated likelihoods,
+      # whose density needs the truncation constant.
+      m <- regmatches(lik$likelihood_code,
+                      regexec("^\\s*(\\S+)\\s*~\\s*d([A-Za-z0-9.]+)\\((.*)\\)\\s*$", lik$likelihood_code))[[1]]
+      if (length(m) == 4 && !grepl("\\)\\s*T\\(", lik$likelihood_code)) {
+        log_lik_line <- paste0("    log_lik_", response, suffix, "[i] <- logdensity.", m[3], "(", m[2], ", ", m[4], ")")
+      }
+    }
+    ctx$model_lines <- c(
+      ctx$model_lines,
+      paste0("  for (i in 1:", eq_loop_N, ") {"),
+      lik$likelihood_code,
+      log_lik_line,
+      "  }",
+      lik$prior_code
+    )
+    return(invisible(ctx))
+  }
+
   curr_pred <- NULL
   for (eq in ctx$eq_list) {
     if (eq$response == response) { curr_pred <- eq$predictors; break }
