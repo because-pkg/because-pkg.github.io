@@ -36,7 +36,7 @@ generate_likelihoods <- function(ctx) {
         ctx <- jags_likelihood_ordinal(ctx, response, suffix, loop_bound)
       } else if (dist == "poisson") {
         ctx <- jags_likelihood_poisson(ctx, response, suffix, loop_bound)
-      } else if (dist == "negbinomial" || dist == "zinb") {
+      } else if (dist %in% c("negbinomial", "zip", "zinb")) {
         ctx <- jags_likelihood_negbinomial(ctx, response, suffix, loop_bound)
       } else {
         ctx <- jags_likelihood_extension(ctx, response, suffix, loop_bound, dist, eq_loop_N)
