@@ -8,7 +8,19 @@
 #' @param object A \code{because} fit object.
 #' @param resp Character string; the name of the response variable to predict.
 #'   If \code{NULL}, takes the first response variable in the model.
-#' @param newdata Optional new data frame for prediction. Currently ignored.
+#' @param newdata Optional data frame of new observations to predict. It needs
+#'   the columns the response's predictors are built from (the original
+#'   variables: dummy columns, interactions and powers such as \code{I(x^2)} are
+#'   rebuilt from them); the response column is not needed. Categorical
+#'   variables must use levels present in the fitted data. One prediction is
+#'   returned per row. A missing predictor is an error: values are never taken
+#'   from the fitted data. For random effects whose group effects were
+#'   monitored (e.g. \code{u_Y_G}), rows are matched to their group by the
+#'   grouping column; a group not in the fitted data, or a missing grouping
+#'   column, gets a new group effect drawn from the fitted group distribution.
+#'   Otherwise the group variance is added to the predictive spread. A list of
+#'   data frames (hierarchical data) uses the fitted data for anything it lacks.
+#'   If \code{NULL} (default), predictions are for the fitted data.
 #' @param ndraws Integer; number of posterior draws to use. Defaults to all draws.
 #' @param re_formula Formula or \code{NA}; determines which random effects to include.
 #'   If \code{NULL} (default), all random effects are included (conditional prediction).
@@ -64,26 +76,39 @@ posterior_predict.because <- function(object, resp = NULL, newdata = NULL, ndraw
   }
   
   data_list <- object$data
-  obs_y <- if (!is.null(newdata)) {
-     if (is.data.frame(newdata)) newdata[[resp]] else if (is.list(newdata) && !is.data.frame(newdata)) {
-         # Find the data frame containing the response
-         found <- NULL
-         for (df_name in names(newdata)) {
-             if (is.data.frame(newdata[[df_name]]) && resp %in% names(newdata[[df_name]])) {
-                 found <- newdata[[df_name]][[resp]]
-                 break
-             }
+
+  # A single data frame in newdata is predicted row by row: every predictor
+  # must be supplied (or derivable) and nothing is taken from the training
+  # data. A list of data frames (hierarchical data) keeps the older lookup.
+  nd_design <- NULL
+  if (!is.null(newdata)) {
+    if (is.data.frame(newdata)) {
+      nd_design <- build_newdata_design(object, newdata)
+    } else if (!is.list(newdata)) {
+      stop("'newdata' must be a data frame or a list of data frames.", call. = FALSE)
+    }
+  }
+
+  obs_y <- if (!is.null(nd_design)) {
+     nd_design[[resp]]
+  } else if (!is.null(newdata)) {
+     # Find the data frame containing the response
+     found <- NULL
+     for (df_name in names(newdata)) {
+         if (is.data.frame(newdata[[df_name]]) && resp %in% names(newdata[[df_name]])) {
+             found <- newdata[[df_name]][[resp]]
+             break
          }
-         found
-     } else newdata[[resp]]
+     }
+     found
   } else {
      object$original_data[[resp]]
   }
-  
-  if (is.null(obs_y)) {
+
+  if (is.null(obs_y) && is.null(nd_design)) {
      obs_y <- data_list[[resp]]
   }
-  
+
   # Identify hierarchical level of the response
   h_info <- object$hierarchical_info
   target_level <- "obs"
@@ -96,8 +121,10 @@ posterior_predict.because <- function(object, resp = NULL, newdata = NULL, ndraw
     }
   }
 
-  n_obs <- if (is.matrix(obs_y)) ncol(obs_y) else length(obs_y)
-  if (target_level != "obs" && !is.null(h_info$link_vars[[target_level]])) {
+  n_obs <- if (!is.null(nd_design)) {
+      nrow(nd_design)
+  } else if (is.matrix(obs_y)) ncol(obs_y) else length(obs_y)
+  if (is.null(nd_design) && target_level != "obs" && !is.null(h_info$link_vars[[target_level]])) {
       idx_var <- h_info$link_vars[[target_level]]
       # Search original_data or data for unique entities
       search_data <- if (!is.null(newdata)) newdata else object$original_data
@@ -128,6 +155,23 @@ posterior_predict.because <- function(object, resp = NULL, newdata = NULL, ndraw
     if (p_name %in% colnames(samples_mat)) {
       b_samples <- samples_mat[, p_name]
       
+      if (!is.null(nd_design)) {
+          x_vals <- resolve_newdata_term(v_name, nd_design)
+          if (is.null(x_vals)) {
+              stop(sprintf(paste0(
+                  "'newdata' lacks what is needed for predictor '%s' (used for '%s'). ",
+                  "Add column(s): %s."), v_name, resp,
+                  paste0("'", newdata_source_vars(object, v_name), "'", collapse = ", ")), call. = FALSE)
+          }
+          if (anyNA(x_vals)) {
+              stop(sprintf(paste0(
+                  "Predictor '%s' (used for '%s') has missing values in 'newdata', ",
+                  "or a categorical level that was not in the data the model was fitted to."), v_name, resp), call. = FALSE)
+          }
+          eta <- eta + b_samples %*% t(as.matrix(x_vals))
+          next
+      }
+
       # Search top-level or sub-lists for predictor
       x_vals <- NULL
       search_data <- if (!is.null(newdata)) newdata else object$original_data
@@ -237,6 +281,10 @@ posterior_predict.because <- function(object, resp = NULL, newdata = NULL, ndraw
   sigma_re_names <- grep(paste0("^sigma_.*_", resp, "$"), colnames(samples_mat), value = TRUE)
   # Also catch sigma_phylo_VAR, sigma_site_VAR etc.
   sigma_re_names <- unique(c(sigma_re_names, grep(paste0("^sigma_[^res].*_", resp, "($|_)"), colnames(samples_mat), value = TRUE)))
+  # Random intercepts (1 | g) are named sigma_<resp>_<g>
+  re_groups <- sub("^group_", "", grep("^group_", names(data_list), value = TRUE))
+  sigma_re_names <- unique(c(sigma_re_names,
+                             intersect(paste0("sigma_", resp, "_", re_groups), colnames(samples_mat))))
 
   if (is.null(re_formula) || !is.na(re_formula)) {
     u_cols <- grep(paste0("^", u_prefix), colnames(samples_mat), value = TRUE)
@@ -264,7 +312,14 @@ posterior_predict.because <- function(object, resp = NULL, newdata = NULL, ndraw
               if (is.null(idx_name) || !idx_name %in% names(data_list)) {
                   idx_name <- paste0(lvl_name, "_idx")
               }
+              if (!idx_name %in% names(data_list) && paste0("group_", lvl_name) %in% names(data_list)) {
+                  # Grouping factor of a (1 | g) term
+                  idx_name <- paste0("group_", lvl_name)
+              }
               indices <- if (idx_name %in% names(data_list)) data_list[[idx_name]] else NULL
+              if (!is.null(nd_design)) {
+                  indices <- newdata_group_index(object, nd_design, lvl_name)
+              }
           }
           
           if (!is.null(indices)) {
@@ -276,6 +331,17 @@ posterior_predict.because <- function(object, resp = NULL, newdata = NULL, ndraw
             
             valid_idx <- !is.na(indices)
             safe_indices <- indices[valid_idx]
+
+            if (!is.null(nd_design) && any(!valid_idx)) {
+                # Groups not seen in the fitted data: draw new group effects
+                # from the fitted group-level distribution.
+                sd_name <- paste0("sigma_", resp, "_", lvl_name)
+                if (sd_name %in% colnames(samples_mat)) {
+                    n_new <- sum(!valid_idx)
+                    eta[, !valid_idx] <- eta[, !valid_idx] +
+                        matrix(stats::rnorm(n_s * n_new, 0, samples_mat[, sd_name]), nrow = n_s)
+                }
+            }
             
             if (length(safe_indices) > 0) {
                if (length(indices) == ncol(eta)) {
@@ -301,7 +367,7 @@ posterior_predict.because <- function(object, resp = NULL, newdata = NULL, ndraw
   }
   
   # 4b. Conditional Prediction Setup for Correlated Variables (e.g. MAG latent variable blocks)
-  search_data <- if (!is.null(newdata)) newdata else object$original_data
+  search_data <- if (!is.null(nd_design)) nd_design else if (!is.null(newdata)) newdata else object$original_data
   if (is.null(search_data)) search_data <- object$data
   
   use_conditional <- FALSE
@@ -331,11 +397,16 @@ posterior_predict.because <- function(object, resp = NULL, newdata = NULL, ndraw
   
   if (use_conditional) {
     y_obs_resp <- if (resp %in% names(search_data)) search_data[[resp]] else obs_y
-    sd_resp <- if (!is.null(y_obs_resp)) stats::sd(y_obs_resp, na.rm = TRUE) else 1
+    # With newdata, scale by the fitted data so that a few new rows are
+    # standardised the same way as the data the correlations were estimated on.
+    scale_data <- if (!is.null(nd_design) && is.data.frame(object$original_data)) object$original_data else search_data
+    y_scale <- if (resp %in% names(scale_data)) scale_data[[resp]] else y_obs_resp
+    sd_resp <- if (!is.null(y_scale)) stats::sd(y_scale, na.rm = TRUE) else 1
     if (is.na(sd_resp) || sd_resp <= 0) sd_resp <- 1
-    
-    mean_comp <- vapply(companions, function(v) mean(search_data[[v]], na.rm = TRUE), numeric(1))
-    sd_comp <- vapply(companions, function(v) stats::sd(search_data[[v]], na.rm = TRUE), numeric(1))
+
+    comp_scale <- function(v) if (v %in% names(scale_data)) scale_data[[v]] else search_data[[v]]
+    mean_comp <- vapply(companions, function(v) mean(comp_scale(v), na.rm = TRUE), numeric(1))
+    sd_comp <- vapply(companions, function(v) stats::sd(comp_scale(v), na.rm = TRUE), numeric(1))
     sd_comp[is.na(sd_comp) | sd_comp <= 0] <- 1
     
     Z_C <- matrix(0, nrow = n_obs, ncol = length(companions))
@@ -405,8 +476,9 @@ posterior_predict.because <- function(object, resp = NULL, newdata = NULL, ndraw
             r_val <- samples_mat[s, p_name1]
           } else if (p_name2 %in% colnames(samples_mat)) {
             r_val <- samples_mat[s, p_name2]
-          } else if (!is.null(y_obs_resp) && comp_k %in% names(search_data)) {
-            r_val <- stats::cor(y_obs_resp, search_data[[comp_k]], use = "complete.obs")
+          } else if (!is.null(y_obs_resp) && comp_k %in% names(search_data) &&
+                     length(y_obs_resp) == length(search_data[[comp_k]])) {
+            r_val <- suppressWarnings(stats::cor(y_obs_resp, search_data[[comp_k]], use = "complete.obs"))
           } else {
             r_val <- 0
           }
@@ -507,7 +579,19 @@ posterior_predict.because <- function(object, resp = NULL, newdata = NULL, ndraw
 #' @param object A \code{because} fit object.
 #' @param resp Character string; name of the response variable to predict.
 #'   If \code{NULL}, defaults to the first response variable.
-#' @param newdata Optional new data frame for prediction. Currently ignored.
+#' @param newdata Optional data frame of new observations to predict. It needs
+#'   the columns the response's predictors are built from (the original
+#'   variables: dummy columns, interactions and powers such as \code{I(x^2)} are
+#'   rebuilt from them); the response column is not needed. Categorical
+#'   variables must use levels present in the fitted data. One prediction is
+#'   returned per row. A missing predictor is an error: values are never taken
+#'   from the fitted data. For random effects whose group effects were
+#'   monitored (e.g. \code{u_Y_G}), rows are matched to their group by the
+#'   grouping column; a group not in the fitted data, or a missing grouping
+#'   column, gets a new group effect drawn from the fitted group distribution.
+#'   Otherwise the group variance is added to the predictive spread. A list of
+#'   data frames (hierarchical data) uses the fitted data for anything it lacks.
+#'   If \code{NULL} (default), predictions are for the fitted data.
 #' @param summary Logical; if \code{TRUE} (default), returns a data frame
 #'   with summary statistics (\code{Estimate}, \code{Est.Error}, \code{Q2.5}, \code{Q97.5}).
 #'   If \code{FALSE}, returns the raw draws matrix from \code{\link{posterior_predict}}.
@@ -558,6 +642,95 @@ predict.because <- function(
     res[[paste0("Q", probs[1] * 100)]] <- q_lower
     res[[paste0("Q", probs[2] * 100)]] <- q_upper
     return(res)
+}
+
+# Build the predictor columns the model uses from a new data frame: dummy
+# columns for categorical variables (with the levels and reference fixed at
+# fit time) and integer codes for ordered factors. Interactions and powers are
+# derived on demand by resolve_newdata_term().
+#' @noRd
+build_newdata_design <- function(object, newdata) {
+  nd <- as.data.frame(newdata, stringsAsFactors = FALSE)
+  cat_vars <- object$categorical_vars
+  for (v in names(cat_vars)) {
+    if (!v %in% names(nd)) next
+    info <- cat_vars[[v]]
+    lv <- info$levels
+    raw <- nd[[v]]
+    codes <- if (is.numeric(raw) && !is.factor(raw)) {
+      ifelse(raw %in% seq_along(lv), raw, NA_integer_)
+    } else {
+      match(as.character(raw), lv)
+    }
+    if (is.null(info$dummies)) next
+    if (identical(info$type, "ordered")) {
+      if (!is.null(info$contrasts)) {
+        for (k in seq_along(info$dummies)) {
+          nd[[info$dummies[k]]] <- info$contrasts[codes, k]
+        }
+      } else {
+        # Linear contrast centred on the fitted data's mean code
+        train <- object$original_data[[v]]
+        train_codes <- if (is.numeric(train) && !is.factor(train)) train else match(as.character(train), lv)
+        centre <- if (length(train_codes)) mean(train_codes, na.rm = TRUE) else mean(seq_along(lv))
+        nd[[info$dummies[1]]] <- codes - centre
+      }
+    } else {
+      for (k in seq_along(info$dummies)) {
+        nd[[info$dummies[k]]] <- as.numeric(codes == k + 1)
+      }
+    }
+  }
+  nd
+}
+
+# Value of a model term for the rows of a newdata design, or NULL if it
+# cannot be built from the columns given. Handles interactions (A_x_B) and
+# powers (A_pow2) as named by sanitize_term_name().
+#' @noRd
+resolve_newdata_term <- function(term, design) {
+  if (term %in% names(design)) {
+    x <- design[[term]]
+    return(if (is.factor(x) || is.character(x)) NULL else as.numeric(x))
+  }
+  if (grepl("_x_", term, fixed = TRUE)) {
+    parts <- strsplit(term, "_x_", fixed = TRUE)[[1]]
+    vals <- lapply(parts, resolve_newdata_term, design = design)
+    if (any(vapply(vals, is.null, logical(1)))) return(NULL)
+    return(Reduce(`*`, vals))
+  }
+  m <- regmatches(term, regexec("^(.+)_pow([0-9]+)$", term))[[1]]
+  if (length(m) == 3) {
+    base <- resolve_newdata_term(m[2], design)
+    if (is.null(base)) return(NULL)
+    return(base^as.numeric(m[3]))
+  }
+  NULL
+}
+
+# Position of each newdata row's group among the groups of the fitted data,
+# NA for a group the model has not seen (or when the column is absent).
+#' @noRd
+newdata_group_index <- function(object, design, grp) {
+  if (!grp %in% names(design)) return(rep(NA_integer_, nrow(design)))
+  lv <- object$categorical_vars[[grp]]$levels
+  if (is.null(lv)) {
+    train <- object$original_data[[grp]]
+    lv <- if (is.factor(train)) levels(train) else levels(factor(train))
+  }
+  match(as.character(design[[grp]]), lv)
+}
+
+# Columns of the original data a model term is built from, for error messages.
+#' @noRd
+newdata_source_vars <- function(object, term) {
+  parts <- strsplit(term, "_x_", fixed = TRUE)[[1]]
+  parts <- sub("_pow[0-9]+$", "", parts)
+  cat_vars <- object$categorical_vars
+  unique(vapply(parts, function(p) {
+    for (v in names(cat_vars)) if (p %in% cat_vars[[v]]$dummies) return(v)
+    p
+  }, character(1)))
 }
 
 # Helper %||% if not defined elsewhere

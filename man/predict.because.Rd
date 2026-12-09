@@ -21,7 +21,19 @@
 \item{resp}{Character string; name of the response variable to predict.
 If \code{NULL}, defaults to the first response variable.}
 
-\item{newdata}{Optional new data frame for prediction. Currently ignored.}
+\item{newdata}{Optional data frame of new observations to predict. It needs
+the columns the response's predictors are built from (the original
+variables: dummy columns, interactions and powers such as \code{I(x^2)} are
+rebuilt from them); the response column is not needed. Categorical
+variables must use levels present in the fitted data. One prediction is
+returned per row. A missing predictor is an error: values are never taken
+from the fitted data. For random effects whose group effects were
+monitored (e.g. \code{u_Y_G}), rows are matched to their group by the
+grouping column; a group not in the fitted data, or a missing grouping
+column, gets a new group effect drawn from the fitted group distribution.
+Otherwise the group variance is added to the predictive spread. A list of
+data frames (hierarchical data) uses the fitted data for anything it lacks.
+If \code{NULL} (default), predictions are for the fitted data.}
 
 \item{summary}{Logical; if \code{TRUE} (default), returns a data frame
 with summary statistics (\code{Estimate}, \code{Est.Error}, \code{Q2.5}, \code{Q97.5}).
