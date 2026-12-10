@@ -100,7 +100,9 @@ Increase to 12 or 14 if you see many divergent transitions or very low n.eff.}
 \item{verbose}{Logical; if \code{TRUE}, prints detailed debugging information.}
 
 \item{dsep}{Logical; if \code{TRUE}, performs d-separation tests to evaluate the global
-fit of the DAG against the data. Highly recommended for causal validation.}
+fit of the DAG against the data. Highly recommended for causal validation.
+The returned object then holds only the tests, not the structural model:
+refit with \code{dsep = FALSE} (the default) to estimate the path coefficients.}
 
 \item{dsep_max_obs}{(Diagnostic Optimization) Maximum number of observations used
 for any single d-separation test (default = 10,000). For massive datasets,
@@ -185,6 +187,10 @@ An object of class \code{"because"} containing:
 \item{dsep_results}{List of d-separation test results (if dsep=TRUE).}
 \item{DIC}{Deviance Information Criterion (if DIC=TRUE).}
 \item{WAIC}{Watanabe-Akaike Information Criterion (if WAIC=TRUE).}
+With \code{dsep = TRUE}, the object describes the d-separation tests only:
+\code{samples} holds the draws of the test sub-models, \code{dsep_results} the
+results of each test, and there are no path-coefficient estimates.
+Use \code{summary()} to see the tests.
 }
 \description{
 Fits a Bayesian Structural Equation Model (SEM) using JAGS, NIMBLE, or NumPyro.

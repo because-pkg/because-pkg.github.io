@@ -17,6 +17,8 @@
 #'   "binomial", "bernoulli", "ordinal", "multinomial", "negbinomial", "zip", and "zinb".
 #' @param dsep Logical; if `TRUE`, performs d-separation tests to evaluate the global 
 #'   fit of the DAG against the data. Highly recommended for causal validation.
+#'   The returned object then holds only the tests, not the structural model:
+#'   refit with `dsep = FALSE` (the default) to estimate the path coefficients.
 #' @param dsep_max_obs (Diagnostic Optimization) Maximum number of observations used 
 #'   for any single d-separation test (default = 10,000). For massive datasets, 
 #'   this provides a significant speedup without losing structural diagnostic 
@@ -122,6 +124,10 @@
 #'   \item{dsep_results}{List of d-separation test results (if dsep=TRUE).}
 #'   \item{DIC}{Deviance Information Criterion (if DIC=TRUE).}
 #'   \item{WAIC}{Watanabe-Akaike Information Criterion (if WAIC=TRUE).}
+#'   With `dsep = TRUE`, the object describes the d-separation tests only:
+#'   `samples` holds the draws of the test sub-models, `dsep_results` the
+#'   results of each test, and there are no path-coefficient estimates.
+#'   Use `summary()` to see the tests.
 #'
 #' @examples
 #' \dontrun{
