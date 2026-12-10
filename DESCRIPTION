@@ -43,7 +43,6 @@ Suggests:
     ape,
     knitr,
     rmarkdown,
-    devtools,
     nimble,
     nimbleHMC,
     reticulate,
