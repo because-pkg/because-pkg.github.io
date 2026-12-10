@@ -181,19 +181,17 @@ summary.because <- function(
             # 2. Dummy variables (start with test_var followed by _)
             # 3. Multinomial arrays (predictor matches, parameter has [])
 
-            # Robust matching: scan for any predictor that literally matches or looks like a dummy/expanded version
-            param_rows <- map_i[
-                map_i$response == response &
-                    (map_i$predictor == test_var |
-                        grepl(paste0("^", test_var, "_"), map_i$predictor)),
-            ]
+            # Match the test variable by exact name (or its dummy names), not by
+            # prefix: a prefix match on "Temp" would also pick up a conditioning
+            # variable called "Temp_max".
+            other_vars <- setdiff(all.vars(test_formula), c(response, test_var))
+            cat_vars <- object$categorical_vars %||% attr(object$data, "categorical_vars")
+            is_test_pred <- .dsep_test_predictor(map_i$predictor, test_var, other_vars, cat_vars)
+            param_rows <- map_i[map_i$response == response & is_test_pred, ]
 
             if (nrow(param_rows) == 0) {
                 # Fallback: scan for any predictor associated with test_var anywhere
-                param_rows <- map_i[
-                    map_i$predictor == test_var |
-                        grepl(paste0("^", test_var, "_"), map_i$predictor),
-                ]
+                param_rows <- map_i[is_test_pred, ]
             }
 
             if (nrow(param_rows) == 0) {
@@ -217,7 +215,7 @@ summary.because <- function(
                 # Flexible regex matches:
                 # - Scalar: beta_var or beta_var_1
                 # - Array: beta_var[2] or beta_var_1[2]
-                p_regex <- paste0("^", pm_base, "(_\\d+)?(\\[\\d+\\])?$")
+                p_regex <- paste0("^", .regex_escape(pm_base), "(_\\d+)?(\\[\\d+\\])?$")
 
                 matched_params <- c(
                     matched_params,
@@ -884,4 +882,35 @@ marked_model_params <- function(object) {
   lines <- grep("#\\s*monitor\\s*$", unlist(strsplit(code, "\n")), value = TRUE)
   m <- regmatches(lines, regexec("^\\s*([A-Za-z0-9_.]+)\\s*(<-|~)", lines))
   unique(vapply(m[lengths(m) > 1], `[`, character(1), 2))
+}
+
+# Which entries of `predictors` (parameter_map$predictor of a d-sep sub-model)
+# belong to the tested variable `test_var`: its own name, its sanitised name,
+# or its dummy columns. Prefix matches are a last resort and never claim a
+# predictor that belongs to another variable in the test formula.
+#' @noRd
+.dsep_test_predictor <- function(predictors, test_var, other_vars = character(0),
+                                 cat_vars = NULL) {
+  predictors <- as.character(predictors)
+  tv <- unique(c(test_var, sanitize_term_name(test_var[1])))
+  known <- c(tv, cat_vars[[test_var]]$dummies)
+  exact <- predictors %in% known
+  if (any(exact)) return(exact)
+
+  prefixed <- Reduce(`|`, lapply(tv, function(v) startsWith(predictors, paste0(v, "_"))))
+  others <- as.character(other_vars)
+  others <- setdiff(unique(c(others, vapply(others, sanitize_term_name, character(1)))), tv)
+  if (length(others) > 0) {
+    owned_by_other <- Reduce(`|`, lapply(others, function(o) {
+      predictors == o | (nchar(o) > max(nchar(tv)) & startsWith(predictors, paste0(o, "_")))
+    }))
+    prefixed <- prefixed & !owned_by_other
+  }
+  prefixed
+}
+
+# Escape regular-expression metacharacters so a name is matched literally.
+#' @noRd
+.regex_escape <- function(x) {
+  gsub("([][{}()+*^$|\\\\?.])", "\\\\\\1", x)
 }
