@@ -7,9 +7,14 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ---
 
-# because (development version)
+# because 1.10.1 (2026-12-10)
 
 ## Bug Fixes
+* **NumPyro: single-equation models lost their predictors**: a model with one equation (e.g. `list(Y ~ X)`) was passed to Python as a bare string, and its predictors were silently dropped. Fixed for model fitting and d-separation tests (#81).
+* **NumPyro: random intercepts failed** with "Grouping variable not found in data". Random intercepts such as `(1 | Group)` now work for any grouping variable, whether coded as a factor, a character vector or non-consecutive integers. The same fix applies to NumPyro d-separation tests (#82).
+* **`do()` silently ignored misspelled or unnamed interventions**: it now stops with an error that lists the model's variables (#84).
+* **Failed d-separation tests went unnoticed**: JAGS and NIMBLE d-separation tests that fail to run are now always reported with a warning, even with `quiet = TRUE`. `summary()` no longer crashes on such fits; it lists the failed tests at the top instead (#84).
+* **NumPyro backend wrongly reported as outdated**: with some reticulate versions, a current `because_py` was rejected as too old. The version check is fixed (#84).
 * **`predict()` and `posterior_predict()` ignored `newdata`**: with a data frame in `newdata`, they returned one prediction per row of the *fitted* data, filled in any missing predictor from the fitted data, and silently dropped terms whose length did not match. They now return one prediction per `newdata` row, rebuild dummy columns, interactions and powers (`I(x^2)`) from the original variables, and stop with an error naming the column when a predictor is missing or a categorical level was not in the fitted data. The response column is no longer needed in `newdata`.
 * **Random intercepts in predictions**: the variance of a `(1 | g)` random intercept was left out of the predictive spread, so intervals for Gaussian responses were too narrow, for the fitted data as well as for `newdata`. When the group effects are monitored (e.g. `u_Y_G`), they are now added for each observation's group; a group not in the fitted data gets a new draw from the fitted group distribution.
 * **Count models with large expected counts were biased**: the log of the expected count was capped at 10 (about 22,000), so fits of larger counts were biased with no warning and an existing effect could vanish. The cap is now 20, the same as in `predict()` (#91).
@@ -19,6 +24,9 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 * **d-separation summary could report the wrong coefficient**: the tested variable was matched by name prefix, so a test on `Temp` also reported a conditioning variable called `Temp_max`, and names such as `body.mass` matched other names. The tested variable is now matched by its exact name or its dummy columns (#96).
 
 ## Changes
+* **Custom priors with `engine = "numpyro"` now raise an error** instead of being silently ignored. Custom priors are not yet supported by the NumPyro engine; use `engine = "jags"` or `"nimble"` for them (#83).
+* **No more checkpoint files in the working directory**: NumPyro fits no longer write `because_checkpoint_samples.rds` / `.npz` to the working directory. Checkpoints are now opt-in, through `options(because.checkpoint = TRUE)` in R and the `BECAUSE_CHECKPOINT=1` environment variable in `because_py`. Each fit writes its own file in the temporary directory (#84, #85).
+* **Developer override for `because_py` is now opt-in**: loading a local `because_py` checkout no longer depends on a hard-coded path. Set the `BECAUSE_PY_DEV_DIR` environment variable to point to the checkout (#84).
 * **One option for both NumPyro checkpoints**: `options(because.checkpoint = TRUE)` now also turns on the `.npz` checkpoint written by `because_py`, and a message gives its path. Before, that needed the `BECAUSE_CHECKPOINT` environment variable, set before Python started; `Sys.setenv()` later in the session had no effect.
 * **`because_mediation()` warns** when the product of coefficients is not the indirect effect: when a path goes through a non-identity link (Poisson, binomial, ...) or an interaction or polynomial term (#93).
 * **`.onLoad` respects your Python choice**: loading `because` no longer overrides `RETICULATE_PYTHON` or `RETICULATE_PYTHON_ENV` when you have set them (#92).
@@ -34,22 +42,6 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 * **Custom families vignette** passes families with `list()` (`c()` flattens them) (#94).
 * The website's reference index has a new "Extension API" section listing the S3 generics that extension packages implement.
 * Fixed broken links, the expansion of MAG (Maximal Ancestral Graph) in the README, and the vignette 6 title (#93, #95).
-
----
-
-# because 1.10.1 (2026-12-08)
-
-## Bug Fixes
-* **NumPyro: single-equation models lost their predictors**: a model with one equation (e.g. `list(Y ~ X)`) was passed to Python as a bare string, and its predictors were silently dropped. Fixed for model fitting and d-separation tests (#81).
-* **NumPyro: random intercepts failed** with "Grouping variable not found in data". Random intercepts such as `(1 | Group)` now work for any grouping variable, whether coded as a factor, a character vector or non-consecutive integers. The same fix applies to NumPyro d-separation tests (#82).
-* **`do()` silently ignored misspelled or unnamed interventions**: it now stops with an error that lists the model's variables (#84).
-* **Failed d-separation tests went unnoticed**: JAGS and NIMBLE d-separation tests that fail to run are now always reported with a warning, even with `quiet = TRUE`. `summary()` no longer crashes on such fits; it lists the failed tests at the top instead (#84).
-* **NumPyro backend wrongly reported as outdated**: with some reticulate versions, a current `because_py` was rejected as too old. The version check is fixed (#84).
-
-## Changes
-* **Custom priors with `engine = "numpyro"` now raise an error** instead of being silently ignored. Custom priors are not yet supported by the NumPyro engine; use `engine = "jags"` or `"nimble"` for them (#83).
-* **No more checkpoint files in the working directory**: NumPyro fits no longer write `because_checkpoint_samples.rds` / `.npz` to the working directory. Checkpoints are now opt-in, through `options(because.checkpoint = TRUE)` in R and the `BECAUSE_CHECKPOINT=1` environment variable in `because_py`. Each fit writes its own file in the temporary directory (#84, #85).
-* **Developer override for `because_py` is now opt-in**: loading a local `because_py` checkout no longer depends on a hard-coded path. Set the `BECAUSE_PY_DEV_DIR` environment variable to point to the checkout (#84).
 
 ---
 
