@@ -152,14 +152,16 @@ jags_family_precision_prior.because_family_gaussian <- function(
     param_name,
     ...
 ) {
-    # Half-uniform prior on sigma: ONLY for residual error parameters (tau_res_*).
-    # This is scale-invariant and robust to raw or standardised data.
-    # Gelman (2006) advises against priors directly on precision for residual variance.
+    # Residual error (tau_res_*): uniform prior on the SD, sigma ~ dunif(0, 100),
+    # with the precision derived from it. This is weakly informative when the
+    # response is on a standardised scale; check_prior_scale() warns when a
+    # Gaussian response has a large SD.
     #
-    # For all other Gaussian precision parameters (tau_u_* random effects,
-    # tau_obs_* measurement error, tau_struct_* structural terms, etc.),
-    # fall back to dgamma(1, 1) — appropriate weakly-informative regularisation
-    # for variance components where the scale is already model-defined.
+    # All other Gaussian precision parameters (tau_u_* random effects,
+    # tau_obs_* measurement error, tau_struct_* structural terms, etc.) get
+    # dgamma(1, 1) directly on the precision. Gelman (2006) recommends priors on
+    # the SD (e.g. half-t) rather than gamma priors on the precision for
+    # variance components, especially when there are few groups.
     if (grepl("^tau_res_", param_name)) {
         sigma_name <- sub("^tau_res_", "sigma_", param_name)
         sigma_name <- paste0(sigma_name, "_res")

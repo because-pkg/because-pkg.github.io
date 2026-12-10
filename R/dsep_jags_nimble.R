@@ -293,17 +293,9 @@ run_dsep_jags_nimble <- function(
         envir = environment()
       )
 
-      if (requireNamespace("pbapply", quietly = TRUE)) {
-        ran_results <- pbapply::pblapply(tests_to_run_indices, run_one_test, cl = cl)
-      } else {
-        ran_results <- parallel::parLapply(cl, tests_to_run_indices, run_one_test)
-      }
+      ran_results <- pbapply::pblapply(tests_to_run_indices, run_one_test, cl = cl)
     } else {
-      if (requireNamespace("pbapply", quietly = TRUE)) {
-        ran_results <- pbapply::pblapply(tests_to_run_indices, run_one_test)
-      } else {
-        ran_results <- lapply(tests_to_run_indices, run_one_test)
-      }
+      ran_results <- pbapply::pblapply(tests_to_run_indices, run_one_test)
     }
 
     for (k in seq_along(tests_to_run_indices)) {

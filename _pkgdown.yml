@@ -104,3 +104,30 @@ reference:
       - because_format_data
       - get_family
       - install_because_numpyro
+  - title: "Extension API"
+    desc: >
+      S3 generics that extension packages (such as because.phybase) implement
+      to add new distribution families or covariance structures. Each has a
+      default method; an extension registers methods for its own classes.
+      These are for package developers, not for fitting models.
+    contents:
+      - jags_family_definition
+      - jags_family_likelihood
+      - jags_family_precision_prior
+      - needs_zero_inflation_hook
+      - prepare_structure_data
+      - get_structure_hook
+      - get_structure_name_hook
+      - get_order_labels_hook
+      - get_tree_hook
+      - get_inits_hook
+      - get_monitor_vars_hook
+      - get_variability_type_hook
+      - normalize_equations_hook
+      - dag_expand_hook
+      - is_latent_child_hook
+      - dsep_equations_hook
+      - dsep_structure_hook
+      - dsep_tree_hook
+      - dsep_potential_latent_hook
+      - dsep_test_translation_hook
