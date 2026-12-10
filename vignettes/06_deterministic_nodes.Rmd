@@ -1,5 +1,5 @@
 ---
-title: "Deterministic Nodes: Interactions, tresholds and mathematical transformations"
+title: "Deterministic Nodes: Interactions, thresholds and mathematical transformations"
 author: "Achaz von Hardenberg"
 output: rmarkdown::html_vignette
 vignette: >

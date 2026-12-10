@@ -39,9 +39,7 @@
 
 ^Meta$
 ^doc$
-^because$
 ^debug_model\.jags$
-^figure$
 ^scratch$
 ^\.positai$
 ^\.claude$
