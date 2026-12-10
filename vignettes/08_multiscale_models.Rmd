@@ -16,7 +16,7 @@ editor_options:
 knitr::opts_chunk$set(
   collapse = TRUE,
   comment = "#>",
-  eval = FALSE
+  eval = identical(Sys.getenv("IN_PKGDOWN"), "true")
 )
 ```
 
@@ -252,12 +252,12 @@ Crucially, the d-sep tests use **exactly the same random effect structure as the
 
 ## Visualising the Results
 
-```{r plot_dag}
+```{r plot_dag, eval = FALSE}
 # DAG with estimated path coefficients
 plot_dag(fit)
 ```
 
-```{r plot_dsep}
+```{r plot_dsep, eval = FALSE}
 # D-separation results with 95% credible intervals
 plot_dsep(fit)
 ```

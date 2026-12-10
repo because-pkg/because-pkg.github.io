@@ -37,7 +37,10 @@ generate_model_priors <- function(ctx) {
       )
       default_alpha <- "dnorm(0, 0.01)"
       is_non_identity <- dist %in% non_identity_dists || !(dist %in% c("gaussian", "normal"))
-      if (is_non_identity || isTRUE(aux_flags$skip_likelihood)) {
+      # Families made with because_family() declare their own variance priors,
+      # but an identity link still gets the Gaussian coefficient priors.
+      identity_custom <- identical(custom_family_link(dist), "identity")
+      if ((is_non_identity && !identity_custom) || isTRUE(aux_flags$skip_likelihood)) {
         default_alpha <- "dnorm(0, 1)"
       }
       ctx$model_lines <- c(
@@ -501,7 +504,8 @@ generate_model_priors <- function(ctx) {
 
     if (!is.null(found_resp)) {
       d <- ctx$dist_list[[found_resp]] %||% "gaussian"
-      if (d %in% non_identity_dists || !(d %in% c("gaussian", "normal"))) {
+      if (d %in% non_identity_dists ||
+          !(d %in% c("gaussian", "normal") || identical(custom_family_link(d), "identity"))) {
         default_beta <- "dnorm(0, 1)"
       }
     }
@@ -551,4 +555,11 @@ generate_model_priors <- function(ctx) {
   }
 
   invisible(ctx)
+}
+
+# Link of a family made with because_family(), or NULL for other families.
+#' @noRd
+custom_family_link <- function(dist) {
+  nm <- paste0(".family_link_", dist)
+  if (exists(nm, envir = .because_env, inherits = FALSE)) get(nm, envir = .because_env) else NULL
 }

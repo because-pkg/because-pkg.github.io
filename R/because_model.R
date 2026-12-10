@@ -133,7 +133,14 @@ because_model <- function(
 
   dist_list <- list()
   if (!is.null(family)) {
-    dist_list <- as.list(family)
+    # Families made with because_family() are passed as objects; the builder
+    # works with their names. Aliases are mapped to the canonical names.
+    if (inherits(family, "because_family")) family <- family$family
+    family <- lapply(as.list(family), function(f) {
+      if (inherits(f, "because_family")) f <- f$family
+      switch(tolower(as.character(f)[1]), bernoulli = "binomial", normal = "gaussian", f)
+    })
+    dist_list <- family
   }
 
   # Build mutable context for compilation stages

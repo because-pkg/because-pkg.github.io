@@ -16,7 +16,7 @@ editor_options:
 knitr::opts_chunk$set(
   collapse = TRUE,
   comment = "#>",
-  eval = FALSE
+  eval = identical(Sys.getenv("IN_PKGDOWN"), "true")
 )
 ```
 

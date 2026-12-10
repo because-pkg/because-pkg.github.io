@@ -409,6 +409,18 @@ because_family <- function(
         mu_var <- paste0("mu_", response, suffix)
         tau_var <- paste0("tau_res_", response, suffix)
 
+        # The linear predictor mu_<response> is on the link scale; apply the
+        # inverse link (and any random-effect / structure terms) where the
+        # template uses {mu}[{i}].
+        offset <- list(...)$offset %||% ""
+        mu_ref <- paste0(mu_var, "[i]", offset)
+        mu_expr <- switch(use_link,
+            log = paste0("exp(", mu_ref, ")"),
+            logit = paste0("ilogit(", mu_ref, ")"),
+            if (nzchar(offset)) paste0("(", mu_ref, ")") else mu_ref
+        )
+        likelihood <- gsub("{mu}[{i}]", mu_expr, likelihood, fixed = TRUE)
+
         likelihood <- gsub("\\{response\\}", response, likelihood)
         likelihood <- gsub("\\{mu\\}", mu_var, likelihood)
         likelihood <- gsub("\\{tau\\}", tau_var, likelihood)
@@ -425,10 +437,24 @@ because_family <- function(
                 function(p) {
                     p <- gsub("\\{response\\}", response, p)
                     p <- gsub("\\{tau\\}", tau_var, p)
-                    paste0("  ", p)
+                    # Marked so that prepare_monitors_and_inits() monitors it
+                    paste0("  ", p, " # monitor")
                 },
                 USE.NAMES = FALSE
             )
+        }
+
+        # A template that uses {tau} needs a prior for it: the same
+        # residual-SD prior as a Gaussian response, which can be changed with
+        # priors = list(sigma_<response>_res = ...).
+        uses_tau <- any(grepl("{tau}", c(jags_likelihood, extra_priors), fixed = TRUE))
+        if (uses_tau) {
+            tau_prior <- get_precision_prior(
+                tau_var, response,
+                priors = list(...)$priors,
+                family = stats::setNames(list("gaussian"), response)
+            )
+            prior_code <- c(paste0("  ", tau_prior), prior_code)
         }
 
         list(
@@ -437,6 +463,10 @@ because_family <- function(
             data_requirements = NULL
         )
     }
+
+    # Remember the link, so the model builder can choose the coefficient
+    # priors (identity-link families get the Gaussian defaults)
+    assign(paste0(".family_link_", clean_name), link, envir = .because_env)
 
     # Register the S3 method
     method_name <- paste0("jags_family_likelihood.", class_name)

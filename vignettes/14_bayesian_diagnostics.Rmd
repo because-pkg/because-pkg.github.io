@@ -16,7 +16,7 @@ editor_options:
 knitr::opts_chunk$set(
   collapse = TRUE,
   comment = "#>",
-  eval = FALSE
+  eval = identical(Sys.getenv("IN_PKGDOWN"), "true")
 )
 ```
 
@@ -266,7 +266,8 @@ $$\lambda_{\text{Bayes}}^{(s)} = \frac{\sigma_{\text{struct}}^{2(s)}}{\sigma_{\t
 # e.g., an exponential spatial covariance matrix:
 coords  <- cbind(runif(N), runif(N))
 vcv_mat <- exp(-as.matrix(dist(coords)))
-# Ensure row names match unit IDs in data
+# Give each row a unit ID and use the same IDs as row names of the matrix
+bird_data$Species <- paste0("sp", seq_len(N))
 rownames(vcv_mat) <- colnames(vcv_mat) <- bird_data$Species
 
 # Fit model with matrix structure
@@ -286,7 +287,7 @@ check_residual_structure(fit_struct, resp = "Brain")
 
 If you are working with phylogenetic trees directly (`ape::phylo` or `multiPhylo` objects), load the `because.phybase` extension package:
 
-```{r check-structure-phybase}
+```{r check-structure-phybase, eval = FALSE}
 library(because.phybase)
 
 # Passing a phylo object directly:

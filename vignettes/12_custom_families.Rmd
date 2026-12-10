@@ -16,7 +16,7 @@ editor_options:
 knitr::opts_chunk$set(
   collapse = TRUE,
   comment = "#>",
-  eval = FALSE
+  eval = identical(Sys.getenv("IN_PKGDOWN"), "true")
 )
 ```
 
@@ -44,7 +44,7 @@ to modify the core package.
 
 ## The `because_family()` Constructor
 
-```{r family_signature}
+```{r family_signature, eval = FALSE}
 because_family(
   name,           # A short name (e.g., "student_t", "beta_prop")
   jags_likelihood,# JAGS likelihood code with placeholders
@@ -122,7 +122,7 @@ fit_gaussian <- because(
 fit_robust <- because(
   equations = list(Y ~ X),
   data      = robust_data,
-  family    = c(Y = student_t()),   # Pass the constructor result
+  family    = list(Y = student_t()),   # Pass the constructor result
   quiet     = TRUE
 )
 
@@ -138,7 +138,7 @@ fit_gaussian_waic <- because(
 )
 fit_robust_waic <- because(
   equations = list(Y ~ X), data = robust_data,
-  family = c(Y = student_t()), WAIC = TRUE, quiet = TRUE
+  family = list(Y = student_t()), WAIC = TRUE, quiet = TRUE
 )
 
 because_compare(fit_gaussian_waic, fit_robust_waic)
@@ -203,7 +203,7 @@ prop_data <- data.frame(Cover = Cover, Grazing = Grazing)
 fit_beta <- because(
   equations = list(Cover ~ Grazing),
   data      = prop_data,
-  family    = c(Cover = beta_prop()),
+  family    = list(Cover = beta_prop()),
   n.iter    = 15000,
   n.burnin  = 3000
 )
@@ -247,7 +247,7 @@ pos_data <- data.frame(Speed = Speed, Mass = scale(Mass)[, 1])
 fit_pos <- because(
   equations = list(Speed ~ Mass),
   data      = pos_data,
-  family    = c(Speed = pos_gaussian()),
+  family    = list(Speed = pos_gaussian()),
   quiet     = TRUE
 )
 
@@ -265,7 +265,7 @@ model:
 ```{r check_code}
 model_code <- because_model(
   equations = list(Cover ~ Grazing),
-  family    = c(Cover = beta_prop())
+  family    = list(Cover = beta_prop())
 )
 
 cat(model_code$model)

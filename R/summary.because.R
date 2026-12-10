@@ -419,7 +419,8 @@ summary.because <- function(
             } else {
                 "^(alpha|beta|sigma|tau|lambda|rho|psi|r_|cutpoint)"
             }
-            matched <- var_names_all[grepl(pat, var_names_all)]
+            matched <- var_names_all[grepl(pat, var_names_all) |
+                                         var_names_all %in% marked_model_params(object)]
             if (show_random) {
                 # Prefer scaled random effects (u_*) over auxiliary standard-normal u_std_* draws
                 u_nonstd <- matched[grepl("^u_", matched) & !grepl("^u_std_", matched)]
@@ -670,7 +671,7 @@ summary.because <- function(
             is_structural <- grepl(
                 "^(alpha|beta|sigma|tau|lambda|rho|psi|r_|cutpoint)",
                 rownames(combined)
-            )
+            ) | rownames(combined) %in% marked_model_params(object)
             is_random <- grepl("^u_", rownames(combined))
 
             # If show_nodes=FALSE, we hide things that are NOT structural and NOT random (unless show_random is on)
@@ -872,4 +873,15 @@ print.summary.because <- function(x, ...) {
         }
     }
     invisible(x)
+}
+
+# Parameters declared by custom families (because_family() extra_priors),
+# which the model code marks with "# monitor".
+#' @noRd
+marked_model_params <- function(object) {
+  code <- object$model_code
+  if (is.null(code) || !is.character(code)) return(character(0))
+  lines <- grep("#\\s*monitor\\s*$", unlist(strsplit(code, "\n")), value = TRUE)
+  m <- regmatches(lines, regexec("^\\s*([A-Za-z0-9_.]+)\\s*(<-|~)", lines))
+  unique(vapply(m[lengths(m) > 1], `[`, character(1), 2))
 }

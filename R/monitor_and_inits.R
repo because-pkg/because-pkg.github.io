@@ -81,6 +81,9 @@ prepare_monitors_and_inits <- function(
       extract_names("^\\s*cutpoint"),
       extract_names("^\\s*K_")
     ))
+    # Parameters declared by custom families (because_family() extra_priors)
+    marked_params <- extract_names("#\\s*monitor\\s*$")
+    all_params <- unique(c(all_params, marked_params))
 
     if (!is.null(monitor_mode) && monitor_mode == "interpretable") {
       # Filter to interpretable parameters only
@@ -123,6 +126,7 @@ prepare_monitors_and_inits <- function(
           grepl("^r_", all_params) |
           grepl("^cutpoint", all_params) |
           grepl("^K_", all_params) |
+          all_params %in% marked_params |
           (grepl("^lambda", all_params) &
             grepl(resp_pat, all_params) &
             !grepl(mag_pat, all_params))
