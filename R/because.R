@@ -103,7 +103,7 @@
 #' \itemize{
 #'   \item a `.npz` file, written by `because_py` right after sampling, before
 #'     WAIC is calculated and before the draws are passed to R (`because_py`
-#'     1.0.1 writes it after WAIC). Load it in Python with `numpy.load()`.
+#'     1.0.0 and earlier write it after WAIC). Load it in Python with `numpy.load()`.
 #'   \item an `.rds` file with the draws as an `mcmc.list`, written once they
 #'     are in R, before the summaries and convergence diagnostics are
 #'     computed. Load it with [readRDS()].
